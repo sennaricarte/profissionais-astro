@@ -15,7 +15,7 @@ npm run check:seo    # valida title, description, canonical, h1, JSON-LD, links 
 
 1. **Logo:** salve https://profissionais.app.br/assets/logo-Q6EStrXi.webp como `public/logo.webp` (usado no header e no schema Organization).
 2. **Imagens:** `npm run images` baixa todas as imagens remotas (Supabase e Unsplash), converte para WebP e reescreve os JSONs. Depois faça commit de `public/img`. Rode de novo sempre que colar uma imagem de outro site.
-3. **Formulário de contato:** crie `.env` a partir de `.env.example` e informe `PUBLIC_FORM_ENDPOINT` (Formspree, Getform etc.). Sem isso o formulário abre o cliente de e-mail do visitante.
+3. **Contato:** a página `/contato` usa botões de WhatsApp, e-mail e telefone (sem formulário e sem back-end). Os dados ficam em `src/lib/site.ts`.
 4. **GA4 (opcional):** `PUBLIC_GA_ID=G-XXXXXXXXXX`. A política de privacidade já menciona Google Analytics.
 5. **Deploy na Vercel:** framework Astro, build `npm run build`, saída `dist`. Mantenha `vercel.json` (cleanUrls, redirects 301, headers).
 
