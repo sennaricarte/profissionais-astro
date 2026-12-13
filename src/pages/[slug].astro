@@ -2,10 +2,12 @@
 import Base from '../layouts/Base.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import ArticleCard from '../components/ArticleCard.astro';
+import ClusterBox from '../components/ClusterBox.astro';
 import { SITE, abs } from '../lib/site';
-import { categoryBySlug, fmtDate, getSorted, metaDescription, processContent, readingMinutes, seoTitle } from '../lib/articles';
+import { categoryBySlug, clusterOf, fmtDate, getSorted, metaDescription, processContent, readingMinutes, seoTitle, validateClusters } from '../lib/articles';
 export async function getStaticPaths() {
   const all = await getSorted();
+  validateClusters(all.map((x) => x.id));
   return all.map((a) => ({ params: { slug: a.id }, props: { a, all } }));
 }
 const { a, all } = Astro.props;
@@ -14,7 +16,14 @@ const cat = categoryBySlug(d.category);
 const { html, toc } = processContent(d.content, d.title);
 const path = `/${a.id}`;
 const desc = d.seoDescription ?? metaDescription(d.excerpt);
-const related = [...all.filter((x) => x.id !== a.id && x.data.category === d.category), ...all.filter((x) => x.id !== a.id && x.data.category !== d.category)].slice(0, 3);
+const byId = new Map(all.map((x) => [x.id, x]));
+const ci = clusterOf(a.id);
+const sibIds = ci ? [ci.cluster.pillar, ...ci.cluster.groups.flatMap((g) => g.slugs)].filter((x) => x !== a.id) : [];
+const sameGroup = ci?.group ? new Set(ci.group.slugs) : new Set<string>();
+sibIds.sort((x, y) => Number(sameGroup.has(y)) - Number(sameGroup.has(x)));
+const seen = new Set<string>();
+const related = [...sibIds.map((id) => byId.get(id)!), ...all.filter((x) => x.id !== a.id && x.data.category === d.category), ...all.filter((x) => x.id !== a.id)]
+  .filter((x) => x && !seen.has(x.id) && seen.add(x.id)).slice(0, 3);
 const updated = d.updatedAt.getTime() - d.publishedAt.getTime() > 86400000 * 2;
 const words = html.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
 const article = {
@@ -44,7 +53,9 @@ const article = {
       {toc.length >= 3 && (
         <nav class="toc" aria-label="Neste artigo"><strong>Neste artigo</strong><ol>{toc.map((t) => <li><a href={`#${t.id}`}>{t.text}</a></li>)}</ol></nav>
       )}
+      {ci && ci.role === 'satelite' && <p class="meta" style="margin:-.75rem 0 1.25rem">Parte do guia: <a href={`/${ci.cluster.pillar}`}>{ci.cluster.name}</a></p>}
       <div class="prose" set:html={html} />
+      <ClusterBox slug={a.id} byId={byId} />
       <aside class="related" aria-labelledby="rel">
         <h2 id="rel">Leia também</h2>
         <div class="cards">{related.map((r) => <ArticleCard article={r} />)}</div>

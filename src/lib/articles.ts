@@ -75,3 +75,25 @@ export function processContent(html: string, title: string) {
   });
   return { html: $.html(), toc };
 }
+
+// ───── Clusters temáticos (src/data/clusters.json) ─────
+import clustersData from '../data/clusters.json';
+type Cluster = { name: string; pillar: string; groups: { name: string; slugs: string[] }[] };
+export const clusters = clustersData as Record<string, Cluster>;
+
+export function clusterOf(slug: string) {
+  for (const [key, c] of Object.entries(clusters)) {
+    if (c.pillar === slug) return { key, cluster: c, role: 'pilar' as const, group: null };
+    const g = c.groups.find((x) => x.slugs.includes(slug));
+    if (g) return { key, cluster: c, role: 'satelite' as const, group: g };
+  }
+  return null;
+}
+
+/** Falha o build se clusters.json citar um artigo que não existe (evita link quebrado). */
+export function validateClusters(ids: string[]) {
+  const set = new Set(ids);
+  for (const c of Object.values(clusters))
+    for (const s of [c.pillar, ...c.groups.flatMap((g) => g.slugs)])
+      if (!set.has(s)) throw new Error(`clusters.json: artigo inexistente "${s}"`);
+}

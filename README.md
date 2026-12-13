@@ -49,3 +49,7 @@ Cada artigo é um JSON com `title`, `excerpt`, `featuredImage`, `category`, `pub
 ## Site 100% estático
 
 Sem banco de dados, sem painel e sem servidor: o `npm run build` gera HTML puro em `dist/`. Todo o conteúdo vive em `src/content/articles/*.json` e as imagens em `public/img`. Para publicar ou editar um artigo, altere o arquivo, faça commit e a Vercel publica sozinha. O Supabase do Lovable não é mais usado e pode ser desligado depois de confirmar o site novo no ar.
+
+## Clusters temáticos
+
+`src/data/clusters.json` define os grupos de conteúdo: cada cluster tem um artigo `pillar` e `groups` de satélites. Cada artigo mostra a caixa "Neste tema" (pilar e irmãos), e a página pilar lista todos os satélites. O build falha se o arquivo citar um slug que não existe. Para ligar um artigo novo a um tema, basta incluir o slug em um grupo.

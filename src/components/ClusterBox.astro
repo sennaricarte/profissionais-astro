@@ -1,0 +1,28 @@
+---
+import { clusterOf, type Article } from '../lib/articles';
+interface Props { slug: string; byId: Map<string, Article> }
+const { slug, byId } = Astro.props;
+const info = clusterOf(slug);
+const label = (id: string) => { const a = byId.get(id)!; return a.data.seoTitle ?? a.data.title; };
+const pillar = info ? byId.get(info.cluster.pillar) : null;
+---
+{info && (
+  <aside class="cluster" aria-labelledby="cl">
+    <h2 id="cl">Neste tema: {info.cluster.name}</h2>
+    {info.role === 'satelite' && pillar && (
+      <p>Guia principal: <a href={`/${pillar.id}`}><strong>{label(pillar.id)}</strong></a></p>
+    )}
+    {info.role === 'satelite' && info.group && (
+      <><h3>{info.group.name}</h3>
+      <ul>{info.group.slugs.filter((s) => s !== slug).slice(0, 6).map((s) => <li><a href={`/${s}`}>{label(s)}</a></li>)}</ul></>
+    )}
+    {info.role === 'pilar' && info.cluster.groups.map((g) => (
+      <><h3>{g.name}</h3><ul>{g.slugs.map((s) => <li><a href={`/${s}`}>{label(s)}</a></li>)}</ul></>
+    ))}
+  </aside>
+)}
+<style>
+  .cluster{background:var(--muted);border-radius:var(--radius);padding:1.25rem 1.5rem;margin:2.5rem 0 0}
+  .cluster h2{font-size:1.15rem;margin:0 0 .5rem}.cluster h3{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-fg);margin:1rem 0 .3rem}
+  .cluster ul{margin:0;padding-left:1.1rem}.cluster li{margin:.25rem 0}.cluster p{margin:.2rem 0}
+</style>

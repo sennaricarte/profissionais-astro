@@ -1,0 +1,35 @@
+{
+  "desentupimento": {
+    "name": "Desentupimento e esgoto",
+    "pillar": "desentupidora-o-que-voce-precisa-saber-para-escolher",
+    "groups": [
+      { "name": "Contratação e emergência", "slugs": ["desentupidora-24-horas-emergencia", "desentupidora-para-condominios", "servicos-desentupimento-controle-ambiental"] },
+      { "name": "Problemas em casa", "slugs": ["vaso-sanitario-entupido", "o-que-fazer-para-desentupir-ralo-de-banheiro", "cheiro-de-esgoto-em-casa-causas-e-solucoes", "limpeza-da-caixa-de-gordura", "caixa-de-gordura-entupida-campinas"] },
+      { "name": "Serviços técnicos", "slugs": ["o-que-e-hidrojateamento", "hidrojateamento-alta-pressao-vinhedo", "limpa-fossa-o-guia-completo", "limpa-fossa-sp-guia-completo", "servicos-de-limpeza-de-fossas", "limpeza-de-efluentes", "laudo-tecnico-rede-esgoto-tubulacoes"] },
+      { "name": "Por cidade", "slugs": ["desentupidora-sao-paulo-sp-atendimento-imediato", "desentupidora-em-pirituba", "desentupidora-na-freguesia-do-o", "desentupidora-campinas-precos-dicas", "desentupidora-guarulhos", "melhores-desentupidoras-em-osasco", "desentupidora-em-mogi-guacu"] }
+    ]
+  },
+  "pragas": {
+    "name": "Pragas e dedetização",
+    "pillar": "infestacao-de-pragas-como-identificar-e-controlar",
+    "groups": [
+      { "name": "Por tipo de praga", "slugs": ["como-eliminar-escorpioes", "como-acabar-com-escorpioes-em-casa", "dedetizadora-de-formigas-guia-essencial-contratar", "desratizacao-guia-completo-eliminar-ratos", "o-que-e-descupinizacao"] },
+      { "name": "Por cidade", "slugs": ["pragatec-dedetizadora-em-juiz-de-fora"] }
+    ]
+  },
+  "vazamentos": {
+    "name": "Vazamentos",
+    "pillar": "caca-vazamento",
+    "groups": [{ "name": "Detecção", "slugs": ["caca-vazamentos-via-ultrassom"] }]
+  },
+  "ar-condicionado": {
+    "name": "Ar-condicionado",
+    "pillar": "manutencao-ar-condicionado-salvador-guia-completo",
+    "groups": [{ "name": "Instalação", "slugs": ["instalacao-ar-condicionado-salvador-guia-completo"] }]
+  },
+  "eletrica": {
+    "name": "Elétrica e laudos",
+    "pillar": "laudo-tecnico-das-instalacoes-eletricas",
+    "groups": [{ "name": "Inspeção e profissionais", "slugs": ["analise-termografica", "o-que-faz-um-eletricista-industrial"] }]
+  }
+}
