@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import * as cheerio from 'cheerio';
 
 const DIST = 'dist';
-const walk = (d) => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : [p]; });
+const walk = (d) => readdirSync(d).flatMap((f) => { const p = join(d, f).replaceAll('\\', '/'); return statSync(p).isDirectory() ? walk(p) : [p]; });
 const files = walk(DIST).filter((f) => f.endsWith('.html'));
 const paths = new Set(files.map((f) => '/' + f.slice(DIST.length + 1).replace(/index\.html$/, '').replace(/\.html$/, '')).map((p) => (p.length > 1 ? p.replace(/\/$/, '') : p)));
 const staticOk = (p) => existsSync(join(DIST, p));
