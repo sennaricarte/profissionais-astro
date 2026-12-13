@@ -13,7 +13,10 @@
     "laudo-tecnico-das-instalacoes-eletricas": "electrician inspecting electrical panel",
     "laudo-tecnico-rede-esgoto-tubulacoes": "plumber inspecting pipes",
     "limpeza-da-caixa-de-gordura": "kitchen sink drain cleaning",
-    "caixa-de-gordura-entupida-campinas": "clogged kitchen sink plumber"
+    "caixa-de-gordura-entupida-campinas": "clogged kitchen sink plumber",
+    "pia-de-cozinha-entupida-como-desentupir": "kitchen sink clogged plumber",
+    "como-acabar-com-baratas": "cockroach pest control kitchen",
+    "como-encontrar-vazamento-de-agua": "water leak pipe plumber"
   },
   "removerArquivos": [
     "image",
