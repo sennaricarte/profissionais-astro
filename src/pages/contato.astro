@@ -1,0 +1,28 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { SITE } from '../lib/site';
+const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT;
+---
+<Base title={`Contato | ${SITE.name}`} description="Fale com o Profissionais.app.br: tire dúvidas, envie sugestões ou contribua com nossos guias. Telefone, e-mail e formulário de contato." path="/contato" schema={[{ '@type': 'ContactPage', url: `${SITE.url}/contato`, name: 'Contato' }]}>
+  <div class="container"><Breadcrumbs items={[{ name: 'Início', href: '/' }, { name: 'Contato' }]} />
+  <div class="page">
+    <h1>Fale Conosco</h1>
+    <p>Tem dúvidas, sugestões ou quer contribuir com nossos guias? Estamos à disposição.</p>
+    <h2>Como nos encontrar</h2>
+    <div class="grid-2">
+      <div class="box"><h3>Telefone</h3><p><a href={SITE.phoneHref}>{SITE.phone}</a></p></div>
+      <div class="box"><h3>E-mail</h3><p><a href={`mailto:${SITE.email}`}>{SITE.email}</a></p></div>
+      <div class="box"><h3>Localização</h3><p>São Paulo, SP — Brasil</p></div>
+    </div>
+    <h2>Envie uma mensagem</h2>
+    <p>Preencha o formulário e retornaremos em até 48h.</p>
+    <form class="contact" method="post" action={endpoint ?? `mailto:${SITE.email}`} enctype={endpoint ? undefined : 'text/plain'}>
+      <label>Nome<input name="nome" required autocomplete="name" /></label>
+      <label>E-mail<input name="email" type="email" required autocomplete="email" /></label>
+      <label>Assunto<input name="assunto" required /></label>
+      <label>Mensagem<textarea name="mensagem" rows="6" required></textarea></label>
+      <button class="btn btn-yellow" type="submit" style="justify-self:start">Enviar Mensagem</button>
+    </form>
+  </div></div>
+</Base>

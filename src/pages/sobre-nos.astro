@@ -1,0 +1,36 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { SITE } from '../lib/site';
+---
+<Base title={`Sobre Nós | ${SITE.name}`} description="Conheça a missão do Profissionais.app.br: informação clara e transparente sobre serviços profissionais, preços e como contratar com segurança." path="/sobre-nos" schema={[{ '@type': 'AboutPage', url: `${SITE.url}/sobre-nos`, name: 'Sobre Nós' }]}>
+  <div class="container"><Breadcrumbs items={[{ name: 'Início', href: '/' }, { name: 'Sobre Nós' }]} />
+  <div class="page">
+    <span class="eyebrow">Nossa Missão</span>
+    <h1>A Missão do Profissionais.app.br</h1>
+    <p>Ser a principal fonte de informação e transparência sobre serviços profissionais no Brasil, garantindo que nossos leitores tomem sempre as decisões mais informadas e seguras.</p>
+    <span class="eyebrow">Nossa História</span>
+    <h2>Nossa História e Propósito</h2>
+    <p>Tudo começou com uma simples frustração: a dificuldade de encontrar informações claras e confiáveis sobre serviços. Quem nunca precisou de um eletricista, de um técnico de ar-condicionado ou de um pedreiro e se sentiu perdido sobre o que perguntar, quanto pagar ou o que esperar?</p>
+    <p>O Profissionais.app.br nasceu com a missão de eliminar essa insegurança. Não somos uma plataforma de contratação; somos o seu guia de conhecimento. Existimos para empoderar você, usuário, fornecendo informações transparentes e detalhadas antes que você gaste um centavo sequer.</p>
+    <span class="eyebrow">Nosso Conteúdo</span>
+    <h2>O Que Você Encontra Aqui?</h2>
+    <p>O Profissionais.app.br é um hub de guias de serviço focado em quatro pilares de conteúdo:</p>
+    <div class="grid-2">
+      <div class="box"><h3>O Profissional</h3><p>Detalhamos a função, as qualificações necessárias e o escopo de trabalho de cada categoria de serviço — de Encanadores a Designers Gráficos.</p></div>
+      <div class="box"><h3>O Serviço</h3><p>Explicamos os tipos de reparo, manutenção, instalação e projeto. Você aprenderá a diferença entre os serviços e qual é o ideal para o seu problema.</p></div>
+      <div class="box"><h3>Transparência de Custos</h3><p>Apresentamos estimativas de preço e os fatores que fazem um serviço ser mais caro ou mais barato em diferentes regiões do país.</p></div>
+      <div class="box"><h3>Dicas de Contratação</h3><p>Fornecemos checklists de segurança, perguntas-chave para fazer ao prestador e orientações para evitar golpes ou trabalhos de baixa qualidade.</p></div>
+    </div>
+    <span class="eyebrow" style="display:block;margin-top:2rem">Nossos Princípios</span>
+    <h2>Nossos Valores</h2>
+    <div class="grid-2">
+      <div class="box"><h3>Transparência</h3><p>Acreditamos que o acesso à informação de qualidade é a chave para o sucesso em qualquer contratação.</p></div>
+      <div class="box"><h3>Imparcialidade</h3><p>Não somos afiliados a nenhuma empresa ou grupo de profissionais. Nosso conteúdo é sempre revisado e independente.</p></div>
+      <div class="box"><h3>Foco no Usuário</h3><p>Todas as nossas páginas são criadas para responder a pergunta "O que eu preciso saber AGORA para resolver meu problema?"</p></div>
+    </div>
+    <h2>Quer Contribuir?</h2>
+    <p>Se você é um profissional experiente e deseja compartilhar seu conhecimento ou nos ajudar a manter nossos guias sempre atualizados, adoraríamos ouvir você!</p>
+    <p><a class="btn btn-yellow" href="/contato">Fale Conosco</a></p>
+  </div></div>
+</Base>

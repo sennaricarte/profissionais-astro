@@ -1,0 +1,31 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Listing from '../../../components/Listing.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import { SITE, abs } from '../../../lib/site';
+import { categories, getSorted } from '../../../lib/articles';
+export async function getStaticPaths() {
+  const all = await getSorted();
+  return categories.flatMap((c) => {
+    const items = all.filter((a) => a.data.category === c.slug);
+    const total = Math.max(1, Math.ceil(items.length / SITE.pageSize));
+    return Array.from({ length: total }, (_, i) => i + 1).map((n) => ({
+      params: { slug: c.slug, page: n === 1 ? undefined : `pagina/${n}` },
+      props: { cat: c, n, total, items: items.slice((n - 1) * SITE.pageSize, n * SITE.pageSize), count: items.length },
+    }));
+  });
+}
+const { cat, n, total, items, count } = Astro.props;
+const base = `/categoria/${cat.slug}`;
+const path = n === 1 ? base : `${base}/pagina/${n}`;
+const desc = cat.description ?? `${count} ${count === 1 ? 'guia' : 'guias'} sobre ${cat.name.toLowerCase()}: o que o profissional faz, quando contratar, preços médios e como evitar golpes.`;
+---
+<Base title={`${cat.name}: guias e preços${n > 1 ? ` — Página ${n}` : ''}`} description={n > 1 ? `${desc} (Página ${n}.)` : desc} path={path} prev={n > 1 ? (n === 2 ? base : `${base}/pagina/${n - 1}`) : undefined} next={n < total ? `${base}/pagina/${n + 1}` : undefined}
+  schema={[{ '@type': 'CollectionPage', url: abs(path), name: cat.name, isPartOf: { '@id': `${SITE.url}/#website` } }]}>
+  <div class="container">
+    <Breadcrumbs items={[{ name: 'Início', href: '/' }, { name: 'Categorias', href: '/categorias' }, { name: cat.name }]} />
+    <h1>{cat.name}</h1>
+    <p style="color:var(--muted-fg)">{desc}</p>
+  </div>
+  <Listing items={items} current={n} total={total} base={`${base}/pagina`} heading={n === 1 ? 'Guias desta categoria' : `Guias desta categoria — Página ${n}`} />
+</Base>

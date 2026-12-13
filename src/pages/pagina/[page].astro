@@ -1,0 +1,20 @@
+---
+import Base from '../../layouts/Base.astro';
+import Listing from '../../components/Listing.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { SITE } from '../../lib/site';
+import { getSorted } from '../../lib/articles';
+export async function getStaticPaths() {
+  const all = await getSorted();
+  const total = Math.ceil(all.length / SITE.pageSize);
+  return Array.from({ length: total - 1 }, (_, i) => i + 2).map((n) => ({
+    params: { page: String(n) },
+    props: { items: all.slice((n - 1) * SITE.pageSize, n * SITE.pageSize), n, total },
+  }));
+}
+const { items, n, total } = Astro.props;
+---
+<Base title={`Últimas publicações — Página ${n} | ${SITE.name}`} description={`Página ${n} dos guias de serviços profissionais: o que cada profissional faz, preços médios e dicas para contratar com segurança.`} path={`/pagina/${n}`} prev={n === 2 ? '/' : `/pagina/${n - 1}`} next={n < total ? `/pagina/${n + 1}` : undefined}>
+  <div class="container"><Breadcrumbs items={[{ name: 'Início', href: '/' }, { name: `Página ${n}` }]} /></div>
+  <Listing items={items} current={n} total={total} base="/pagina" heading={`Últimas Publicações — Página ${n}`} h1 />
+</Base>

@@ -1,0 +1,15 @@
+---
+import Base from './Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+interface Props { title: string; description: string; path: string; updated: string }
+const { title, description, path, updated } = Astro.props;
+---
+<Base title={`${title} | Profissionais.app.br`} description={description} path={path}>
+  <div class="container"><Breadcrumbs items={[{ name: 'Início', href: '/' }, { name: title }]} />
+  <div class="page prose">
+    <span class="eyebrow">Legal</span>
+    <h1>{title}</h1>
+    <p><em>Última atualização: {updated}</em></p>
+    <slot />
+  </div></div>
+</Base>

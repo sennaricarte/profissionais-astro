@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import { SITE } from '../lib/site';
+import { getSorted } from '../lib/articles';
+const latest = (await getSorted()).slice(0, 3);
+---
+<Base title={`Página não encontrada | ${SITE.name}`} description="A página que você procura não existe ou foi movida." path="/404" noindex>
+  <div class="container"><div class="page" style="max-width:60rem;text-align:center">
+    <h1>Página não encontrada</h1>
+    <p>O endereço não existe ou foi movido. Veja nossos guias mais recentes ou volte ao início.</p>
+    <p><a class="btn btn-yellow" href="/">Ir para o início</a></p>
+    <div class="cards" style="text-align:left;margin-top:2rem">{latest.map((a) => <ArticleCard article={a} />)}</div>
+  </div></div>
+</Base>

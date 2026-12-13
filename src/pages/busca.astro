@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../lib/site';
+---
+<Base title={`Buscar artigos | ${SITE.name}`} description="Busque guias de serviços profissionais por serviço, profissional ou cidade." path="/busca" noindex>
+  <div class="container"><div class="page" style="max-width:60rem">
+    <h1>Buscar artigos</h1>
+    <form action="/busca" method="get" role="search" class="hero-search" style="max-width:none"><label class="sr-only" for="bq">Buscar</label><input id="bq" name="q" type="search" placeholder="Serviço, profissional ou cidade..." style="border:1px solid var(--border)" /><button class="btn btn-yellow" type="submit">Buscar</button></form>
+    <p id="status" aria-live="polite" style="color:var(--muted-fg)"></p>
+    <div id="results" class="cards" style="margin-top:1.5rem"></div>
+  </div></div>
+  <script is:inline>
+    (async () => {
+      const q = new URLSearchParams(location.search).get('q')?.trim() ?? '';
+      const input = document.getElementById('bq'); input.value = q;
+      const status = document.getElementById('status'), box = document.getElementById('results');
+      if (!q) { status.textContent = 'Digite o que você procura.'; return; }
+      const norm = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+      const terms = norm(q).split(/\s+/).filter(Boolean);
+      const data = await (await fetch('/search-index.json')).json();
+      const hits = data.map((a) => ({ a, score: terms.reduce((s, t) => s + (norm(a.t).includes(t) ? 3 : 0) + (norm(a.e).includes(t) ? 1 : 0) + (norm(a.c).includes(t) ? 1 : 0), 0), all: terms.every((t) => norm(a.t + ' ' + a.e + ' ' + a.c).includes(t)) })).filter((h) => h.all).sort((x, y) => y.score - x.score);
+      status.textContent = hits.length ? `${hits.length} resultado${hits.length > 1 ? 's' : ''} para “${q}”` : `Nenhum resultado para “${q}”.`;
+      const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+      box.innerHTML = hits.map(({ a }) => `<article class="card"><div class="card-body"><span class="badge">${esc(a.c)}</span><h3><a href="/${a.s}">${esc(a.t)}</a></h3><p>${esc(a.e)}</p></div></article>`).join('');
+    })();
+  </script>
+</Base>

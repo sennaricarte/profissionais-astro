@@ -1,0 +1,14 @@
+---
+import ArticleCard from './ArticleCard.astro';
+import Pager from './Pager.astro';
+import type { Article } from '../lib/articles';
+interface Props { items: Article[]; current: number; total: number; base: string; heading: string; featuredFirst?: boolean; h1?: boolean }
+const { items, current, total, base, heading, featuredFirst = false, h1 = false } = Astro.props;
+---
+<section class="section container" aria-labelledby="ultimas">
+  <div class="section-head">{h1 ? <h1 id="ultimas">{heading}</h1> : <h2 id="ultimas">{heading}</h2>}</div>
+  <div class="cards">
+    {items.map((a, i) => <ArticleCard article={a} featured={featuredFirst && i === 0} eager={i === 0 && current === 1} />)}
+  </div>
+  <Pager current={current} total={total} base={base} />
+</section>

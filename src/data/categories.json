@@ -1,0 +1,72 @@
+[
+ {
+  "slug": "assistencia-tecnica-especializada",
+  "name": "Assistência Técnica Especializada",
+  "description": null
+ },
+ {
+  "slug": "decoracao-e-moveis",
+  "name": "Decoração e Móveis",
+  "description": null
+ },
+ {
+  "slug": "dedetizadoras",
+  "name": "Dedetizadoras",
+  "description": null
+ },
+ {
+  "slug": "desentupidoras",
+  "name": "Desentupidoras",
+  "description": null
+ },
+ {
+  "slug": "diversos",
+  "name": "Diversos",
+  "description": null
+ },
+ {
+  "slug": "eletrodomesticos",
+  "name": "Eletrodomésticos",
+  "description": null
+ },
+ {
+  "slug": "manutencao-e-reparos-domesticos",
+  "name": "Manutenção e Reparos Domésticos",
+  "description": null
+ },
+ {
+  "slug": "marketing",
+  "name": "Marketing",
+  "description": null
+ },
+ {
+  "slug": "profissoes-tecnicas",
+  "name": "Profissões Técnicas",
+  "description": null
+ },
+ {
+  "slug": "servicos-automotivos",
+  "name": "Serviços Automotivos",
+  "description": null
+ },
+ {
+  "slug": "servicos-eletricos",
+  "name": "Serviços Elétricos",
+  "description": null
+ },
+ {
+  "slug": "servicos-de-eletronicos",
+  "name": "Serviços de Eletrônicos",
+  "description": null
+ },
+ {
+  "slug": "transporte",
+  "name": "Transporte",
+  "description": null
+ },
+ {
+  "slug": "turismo",
+  "name": "Turismo",
+  "description": null
+ }
+]

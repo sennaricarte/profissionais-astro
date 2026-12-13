@@ -1,0 +1,51 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import { SITE, abs } from '../lib/site';
+import { categoryBySlug, fmtDate, getSorted, metaDescription, processContent, readingMinutes, seoTitle } from '../lib/articles';
+export async function getStaticPaths() {
+  const all = await getSorted();
+  return all.map((a) => ({ params: { slug: a.id }, props: { a, all } }));
+}
+const { a, all } = Astro.props;
+const d = a.data;
+const cat = categoryBySlug(d.category);
+const { html, toc } = processContent(d.content, d.title);
+const path = `/${a.id}`;
+const desc = d.seoDescription ?? metaDescription(d.excerpt);
+const related = [...all.filter((x) => x.id !== a.id && x.data.category === d.category), ...all.filter((x) => x.id !== a.id && x.data.category !== d.category)].slice(0, 3);
+const updated = d.updatedAt.getTime() - d.publishedAt.getTime() > 86400000 * 2;
+const words = html.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
+const article = {
+  '@type': 'Article', '@id': `${abs(path)}#article`, mainEntityOfPage: { '@type': 'WebPage', '@id': abs(path) },
+  headline: d.title.slice(0, 110), description: desc, image: [d.featuredImage.startsWith('http') ? d.featuredImage : abs(d.featuredImage)],
+  datePublished: d.publishedAt.toISOString(), dateModified: d.updatedAt.toISOString(),
+  author: { '@type': 'Organization', name: SITE.name, url: SITE.url }, publisher: { '@id': abs('/#organization') },
+  articleSection: cat.name, inLanguage: 'pt-BR', wordCount: words,
+};
+---
+<Base title={seoTitle(a)} description={desc} path={path} image={d.featuredImage} type="article" published={d.publishedAt} modified={d.updatedAt} noindex={d.noindex} schema={[article]}>
+  <div class="container">
+    <Breadcrumbs items={[{ name: 'Início', href: '/' }, { name: cat.name, href: `/categoria/${cat.slug}` }, { name: d.title }]} />
+    <article class="article">
+      <a class="badge" href={`/categoria/${cat.slug}`}>{cat.name}</a>
+      <h1>{d.title}</h1>
+      <div class="meta">
+        <span>Por <strong>{SITE.name}</strong></span>
+        <time datetime={d.publishedAt.toISOString()}>{fmtDate(d.publishedAt)}</time>
+        {updated && <span>Atualizado em <time datetime={d.updatedAt.toISOString()}>{fmtDate(d.updatedAt)}</time></span>}
+        <span>{readingMinutes(d.content)} min de leitura</span>
+      </div>
+      <img class="cover" src={d.featuredImage} alt={d.title} width="1200" height="675" fetchpriority="high" decoding="async" />
+      {toc.length >= 3 && (
+        <nav class="toc" aria-label="Neste artigo"><strong>Neste artigo</strong><ol>{toc.map((t) => <li><a href={`#${t.id}`}>{t.text}</a></li>)}</ol></nav>
+      )}
+      <div class="prose" set:html={html} />
+      <aside class="related" aria-labelledby="rel">
+        <h2 id="rel">Leia também</h2>
+        <div class="cards">{related.map((r) => <ArticleCard article={r} />)}</div>
+      </aside>
+    </article>
+  </div>
+</Base>
