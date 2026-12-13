@@ -6,7 +6,6 @@
     "instalacao-ar-condicionado-salvador-guia-completo": "air conditioner installation technician",
     "desratizacao-guia-completo-eliminar-ratos": "pest control worker spraying",
     "limpa-fossa-sp-guia-completo": "sewage vacuum truck",
-    "limpa-fossa-o-guia-completo": "septic tank maintenance",
     "instalacao-box-banheiro-guia-completo": "glass shower enclosure bathroom",
     "desentupidora-24-horas-emergencia": "plumber emergency repair night",
     "cheiro-de-esgoto-em-casa-causas-e-solucoes": "bathroom sink drain plumber",
@@ -16,5 +15,16 @@
     "limpeza-da-caixa-de-gordura": "kitchen sink drain cleaning",
     "caixa-de-gordura-entupida-campinas": "clogged kitchen sink plumber"
   },
-  "removerArquivos": ["image", "image-2", "image-3", "image-4", "image-5", "image-6", "image-7", "image-8", "image-9", "image-10"]
+  "removerArquivos": [
+    "image",
+    "image-2",
+    "image-3",
+    "image-4",
+    "image-5",
+    "image-6",
+    "image-7",
+    "image-8",
+    "image-9",
+    "image-10"
+  ]
 }
