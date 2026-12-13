@@ -18,12 +18,24 @@ const path = `/${a.id}`;
 const desc = d.seoDescription ?? metaDescription(d.excerpt);
 const byId = new Map(all.map((x) => [x.id, x]));
 const ci = clusterOf(a.id);
-const sibIds = ci ? [ci.cluster.pillar, ...ci.cluster.groups.flatMap((g) => g.slugs)].filter((x) => x !== a.id) : [];
-const sameGroup = ci?.group ? new Set(ci.group.slugs) : new Set<string>();
-sibIds.sort((x, y) => Number(sameGroup.has(y)) - Number(sameGroup.has(x)));
+// "Leia também" não repete o que já está na caixa "Neste tema":
+// prioriza um artigo de cada OUTRO grupo do cluster, depois a mesma categoria, depois o resto.
+const inBox = new Set<string>(a.id ? [a.id] : []);
+if (ci) {
+  if (ci.role === 'pilar') ci.cluster.groups.forEach((g) => g.slugs.forEach((x) => inBox.add(x)));
+  else { inBox.add(ci.cluster.pillar); ci.group!.slugs.slice(0, 7).forEach((x) => inBox.add(x)); }
+}
+const otherGroups = ci ? ci.cluster.groups.filter((g) => g !== ci.group) : [];
+const firstOfEach = otherGroups.map((g) => g.slugs[0]).filter(Boolean);
+const restOfOthers = otherGroups.flatMap((g) => g.slugs.slice(1));
 const seen = new Set<string>();
-const related = [...sibIds.map((id) => byId.get(id)!), ...all.filter((x) => x.id !== a.id && x.data.category === d.category), ...all.filter((x) => x.id !== a.id)]
-  .filter((x) => x && !seen.has(x.id) && seen.add(x.id)).slice(0, 3);
+const pick = (arr: any[]) => arr.filter((x) => x && !inBox.has(x.id) && !seen.has(x.id) && seen.add(x.id));
+const related = [
+  ...pick(firstOfEach.map((id) => byId.get(id)!)),
+  ...pick(restOfOthers.map((id) => byId.get(id)!)),
+  ...pick(all.filter((x) => x.data.category === d.category)),
+  ...pick(all),
+].slice(0, 3);
 const updated = d.updatedAt.getTime() - d.publishedAt.getTime() > 86400000 * 2;
 const words = html.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
 const article = {
