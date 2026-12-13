@@ -1,27 +1,40 @@
-// Baixa as imagens do storage do Supabase (Lovable), converte para WebP (máx. 1200px)
-// e reescreve os JSONs de conteúdo para usar /img/<arquivo>.webp.
-// Uso: npm run images   (precisa de internet; rode uma vez e faça commit de public/img)
+// Torna o site 100% autônomo: baixa TODAS as imagens remotas (Supabase/Lovable, Unsplash etc.)
+// usadas na capa e dentro dos artigos, converte para WebP (máx. 1200px) em public/img
+// e reescreve os JSONs para /img/<arquivo>.webp.
+// Uso: npm run images   (precisa de internet; rode, confira com "npm run build" e faça commit de public/img)
 import { readdirSync, readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { basename, extname, join } from 'node:path';
 import sharp from 'sharp';
 
 const DIR = 'src/content/articles';
 const OUT = 'public/img';
 mkdirSync(OUT, { recursive: true });
-const RE = /https:\/\/[a-z0-9]+\.supabase\.co\/storage\/v1\/object\/public\/article-images\/[^"'\s)?]+/g;
+
+const IMG_SRC = /<img[^>]*?\ssrc="(https?:\/\/[^"]+)"/g;
+const isRemote = (u) => /^https?:\/\//.test(u ?? '') && !/^https?:\/\/(www\.)?profissionais\.app\.br\//.test(u);
 
 const files = readdirSync(DIR).filter((f) => f.endsWith('.json'));
+const docs = files.map((f) => ({ p: join(DIR, f), j: JSON.parse(readFileSync(join(DIR, f), 'utf-8')) }));
+
 const urls = new Set();
-for (const f of files) {
-  const j = JSON.parse(readFileSync(join(DIR, f), 'utf-8'));
-  for (const u of [j.featuredImage, ...(j.content.match(RE) ?? [])]) if (u?.includes('supabase.co/storage')) urls.add(u.split('?')[0]);
+for (const { j } of docs) {
+  if (isRemote(j.featuredImage)) urls.add(j.featuredImage);
+  for (const m of j.content.matchAll(IMG_SRC)) if (isRemote(m[1])) urls.add(m[1]);
 }
-console.log(`${urls.size} imagens encontradas`);
+console.log(`${urls.size} imagens remotas encontradas`);
+
+const nameFor = (url) => {
+  const u = new URL(url);
+  const base = basename(u.pathname, extname(u.pathname)).replace(/[^a-z0-9-_]/gi, '-').slice(0, 60) || 'img';
+  const hash = createHash('sha1').update(url).digest('hex').slice(0, 6);
+  return u.hostname.includes('supabase.co') ? `${base}.webp` : `${base}-${hash}.webp`;
+};
 
 const map = new Map();
 let ok = 0, fail = 0;
 for (const url of urls) {
-  const name = basename(url, extname(url)).replace(/[^a-z0-9-_]/gi, '-') + '.webp';
+  const name = nameFor(url);
   const dest = join(OUT, name);
   try {
     if (!existsSync(dest)) {
@@ -33,10 +46,9 @@ for (const url of urls) {
   } catch (e) { console.warn(`FALHOU ${url}: ${e.message}`); fail++; }
 }
 
-for (const f of files) {
-  const p = join(DIR, f);
-  let s = readFileSync(p, 'utf-8');
-  for (const [from, to] of map) s = s.split(from).join(to);
-  writeFileSync(p, s);
+for (const { p, j } of docs) {
+  if (map.has(j.featuredImage)) j.featuredImage = map.get(j.featuredImage);
+  for (const [from, to] of map) j.content = j.content.split(from).join(to);
+  writeFileSync(p, JSON.stringify(j, null, 1) + '\n');
 }
-console.log(`Concluído: ${ok} convertidas, ${fail} falhas. Rode "npm run build" para conferir.`);
+console.log(`Concluído: ${ok} convertidas, ${fail} falhas. Rode "npm run build" e "npm run check:seo".`);

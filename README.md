@@ -14,7 +14,7 @@ npm run check:seo    # valida title, description, canonical, h1, JSON-LD, links 
 ## Passos obrigatórios antes de publicar
 
 1. **Logo:** salve https://profissionais.app.br/assets/logo-Q6EStrXi.webp como `public/logo.webp` (usado no header e no schema Organization).
-2. **Imagens:** `npm run images` baixa as imagens do Supabase, converte para WebP e reescreve os JSONs. Depois faça commit de `public/img`.
+2. **Imagens:** `npm run images` baixa todas as imagens remotas (Supabase e Unsplash), converte para WebP e reescreve os JSONs. Depois faça commit de `public/img`. Rode de novo sempre que colar uma imagem de outro site.
 3. **Formulário de contato:** crie `.env` a partir de `.env.example` e informe `PUBLIC_FORM_ENDPOINT` (Formspree, Getform etc.). Sem isso o formulário abre o cliente de e-mail do visitante.
 4. **GA4 (opcional):** `PUBLIC_GA_ID=G-XXXXXXXXXX`. A política de privacidade já menciona Google Analytics.
 5. **Deploy na Vercel:** framework Astro, build `npm run build`, saída `dist`. Mantenha `vercel.json` (cleanUrls, redirects 301, headers).
@@ -45,3 +45,7 @@ Cada artigo é um JSON com `title`, `excerpt`, `featuredImage`, `category`, `pub
 - Categorias e paginação com URLs próprias e indexáveis; `?categoria=` e `?page=` redirecionam 301.
 - Sumário "Neste artigo" com âncoras, imagens com `alt`, `loading=lazy` e `fetchpriority` na capa.
 - Verificação do Google Search Console preservada.
+
+## Site 100% estático
+
+Sem banco de dados, sem painel e sem servidor: o `npm run build` gera HTML puro em `dist/`. Todo o conteúdo vive em `src/content/articles/*.json` e as imagens em `public/img`. Para publicar ou editar um artigo, altere o arquivo, faça commit e a Vercel publica sozinha. O Supabase do Lovable não é mais usado e pode ser desligado depois de confirmar o site novo no ar.
