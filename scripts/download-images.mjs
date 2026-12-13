@@ -14,7 +14,7 @@ const files = readdirSync(DIR).filter((f) => f.endsWith('.json'));
 const urls = new Set();
 for (const f of files) {
   const j = JSON.parse(readFileSync(join(DIR, f), 'utf-8'));
-  for (const u of [j.featuredImage, ...(j.content.match(RE) ?? [])]) if (u && RE.test(u + ' ') || u?.includes('supabase.co')) urls.add(u.split('?')[0]);
+  for (const u of [j.featuredImage, ...(j.content.match(RE) ?? [])]) if (u?.includes('supabase.co/storage')) urls.add(u.split('?')[0]);
 }
 console.log(`${urls.size} imagens encontradas`);
 
