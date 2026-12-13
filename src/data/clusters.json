@@ -29,7 +29,8 @@
           "hidrojateamento-alta-pressao-vinhedo",
           "limpa-fossa-sp-guia-completo",
           "limpeza-de-efluentes",
-          "laudo-tecnico-rede-esgoto-tubulacoes"
+          "laudo-tecnico-rede-esgoto-tubulacoes",
+          "fossa-septica-como-funciona"
         ]
       },
       {
@@ -90,6 +91,12 @@
         "name": "Instalação",
         "slugs": [
           "instalacao-ar-condicionado-salvador-guia-completo"
+        ]
+      },
+      {
+        "name": "Problemas comuns",
+        "slugs": [
+          "ar-condicionado-pingando"
         ]
       }
     ]
