@@ -37,7 +37,10 @@ const article = {
         {updated && <span>Atualizado em <time datetime={d.updatedAt.toISOString()}>{fmtDate(d.updatedAt)}</time></span>}
         <span>{readingMinutes(d.content)} min de leitura</span>
       </div>
-      <img class="cover" src={d.featuredImage} alt={d.title} width="1200" height="675" fetchpriority="high" decoding="async" />
+      <figure style="margin:0 0 2rem">
+        <img class="cover" style="margin:0" src={d.featuredImage} alt={d.title} width="1200" height="675" fetchpriority="high" decoding="async" />
+        {d.coverCredit && <figcaption style="font-size:.78rem;color:var(--muted-fg);margin-top:.4rem">Foto: <a href={d.coverCredit.photographerUrl ?? d.coverCredit.url} rel="noopener noreferrer">{d.coverCredit.photographer}</a> / <a href={d.coverCredit.url} rel="noopener noreferrer">{d.coverCredit.source}</a></figcaption>}
+      </figure>
       {toc.length >= 3 && (
         <nav class="toc" aria-label="Neste artigo"><strong>Neste artigo</strong><ol>{toc.map((t) => <li><a href={`#${t.id}`}>{t.text}</a></li>)}</ol></nav>
       )}

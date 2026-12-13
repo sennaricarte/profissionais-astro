@@ -1,0 +1,20 @@
+{
+  "_ajuda": "Consulta (em inglês rende mais no Pexels) para cada artigo cuja capa era um print de tela. Edite a frase e rode de novo para trocar a foto.",
+  "queries": {
+    "hidrojateamento-alta-pressao-vinhedo": "high pressure water jet cleaning pipe",
+    "o-que-e-hidrojateamento": "industrial pressure washer cleaning",
+    "instalacao-ar-condicionado-salvador-guia-completo": "air conditioner installation technician",
+    "desratizacao-guia-completo-eliminar-ratos": "pest control worker spraying",
+    "limpa-fossa-sp-guia-completo": "sewage vacuum truck",
+    "limpa-fossa-o-guia-completo": "septic tank maintenance",
+    "instalacao-box-banheiro-guia-completo": "glass shower enclosure bathroom",
+    "desentupidora-24-horas-emergencia": "plumber emergency repair night",
+    "cheiro-de-esgoto-em-casa-causas-e-solucoes": "bathroom sink drain plumber",
+    "desentupidora-sao-paulo-sp-atendimento-imediato": "plumber unclogging drain",
+    "laudo-tecnico-das-instalacoes-eletricas": "electrician inspecting electrical panel",
+    "laudo-tecnico-rede-esgoto-tubulacoes": "plumber inspecting pipes",
+    "limpeza-da-caixa-de-gordura": "kitchen sink drain cleaning",
+    "caixa-de-gordura-entupida-campinas": "clogged kitchen sink plumber"
+  },
+  "removerArquivos": ["image", "image-2", "image-3", "image-4", "image-5", "image-6", "image-7", "image-8", "image-9", "image-10"]
+}

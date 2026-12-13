@@ -15,6 +15,7 @@ const articles = defineCollection({
     seoTitle: z.string().max(70).optional(),
     seoDescription: z.string().max(170).optional(),
     noindex: z.boolean().default(false),
+    coverCredit: z.object({ photographer: z.string(), photographerUrl: z.string().optional(), source: z.string(), url: z.string() }).optional(),
   }),
 });
 
