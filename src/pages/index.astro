@@ -10,7 +10,7 @@ const items = all.slice(0, SITE.pageSize);
 <Base title="Profissionais.app.br: Guias de Serviços e Preços Médios" description="Guias detalhados sobre o que cada profissional faz, quando contratar, preços médios e como evitar golpes. Contrate serviços com informação." path="/" schema={[{ '@type': 'CollectionPage', '@id': `${SITE.url}/#collection`, url: SITE.url, name: SITE.name, isPartOf: { '@id': `${SITE.url}/#website` } }]} next={total > 1 ? '/pagina/2' : undefined}>
   <section class="hero">
     <div class="container">
-      <span class="pill">Guias atualizados semanalmente</span>
+      <span class="pill">Guias de serviços e preços</span>
       <h1>Seu Guia Definitivo para Contratar <em>Serviços Profissionais</em></h1>
       <p>Tome decisões informadas. Encontre informações detalhadas sobre o que cada profissional faz, quando contratar e o preço médio dos serviços.</p>
       <p style="margin-top:1.5rem"><a class="btn btn-yellow" href="/categorias">Explorar Categorias</a> <a class="btn btn-ghost" href="/sobre-nos">Sobre Nós</a></p>
@@ -21,12 +21,12 @@ const items = all.slice(0, SITE.pageSize);
     <div class="features">
       <div class="feature"><h2>Guias Detalhados</h2><p>Entenda o escopo de trabalho e o que esperar de cada profissional</p></div>
       <div class="feature"><h2>Contratação Certa</h2><p>Checklists e perguntas essenciais para fechar negócio com segurança</p></div>
-      <div class="feature"><h2>Preços Transparentes</h2><p>Tabelas de preços médios para você não pagar mais do que deveria</p></div>
+      <div class="feature"><h2>Preços de referência</h2><p>Faixas de preço estimadas para você orçar com mais segurança — confirme sempre o valor final com o prestador</p></div>
     </div>
   </div>
   <section class="section container" aria-labelledby="cats">
     <div class="section-head"><h2 id="cats">Categorias de Serviços</h2><a href="/categorias">Ver todas</a></div>
     <div class="cat-grid">{categories.slice(0, 6).map((c) => <a class="cat-card" href={`/categoria/${c.slug}`}>{c.name}</a>)}</div>
   </section>
-  <Listing items={items} current={1} total={total} base="/pagina" heading="Últimas Publicações" featuredFirst />
+  <Listing items={items} current={1} total={total} base="/pagina" heading="Destaque e guias recentes" featuredFirst />
 </Base>
