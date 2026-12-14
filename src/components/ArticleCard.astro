@@ -7,6 +7,7 @@ const d = article.data;
 <article class:list={['card', { featured }]}>
   <a href={`/${article.id}`} tabindex="-1" aria-hidden="true"><img src={d.featuredImage} alt="" width="800" height="450" loading={eager ? 'eager' : 'lazy'} decoding="async" fetchpriority={eager ? 'high' : undefined} /></a>
   <div class="card-body">
+    {featured && <span class="badge">Destaque</span>}
     <a class="badge" href={`/categoria/${d.category}`}>{categoryBySlug(d.category).name}</a>
     <h3><a href={`/${article.id}`}>{d.title}</a></h3>
     <p>{d.excerpt}</p>

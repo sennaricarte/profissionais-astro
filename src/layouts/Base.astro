@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import { SITE, abs } from '../lib/site';
 import { categories } from '../lib/articles';
+import Consent from '../components/Consent.astro';
 
 interface Props {
   title: string;
@@ -19,7 +20,11 @@ interface Props {
 const { title, description, path, image, type = 'website', noindex = false, schema = [], published, modified, prev, next } = Astro.props;
 const canonical = abs(path);
 const ogImage = abs(image ?? SITE.ogDefault);
-const GA = import.meta.env.PUBLIC_GA_ID;
+// Medição somente via GTM pós-consentimento (ver Consent.astro e README).
+// PUBLIC_GA_ID antigo não é mais lido: GA direto sem consentimento foi removido.
+// ID inválido/placeholder = medição inativa (sem script e sem banner).
+const rawGtmId = (import.meta.env.PUBLIC_GTM_ID ?? '').trim();
+const GTM_ID = /^GTM-[A-Z0-9]{4,}$/.test(rawGtmId) && !/X{3,}/.test(rawGtmId) ? rawGtmId : '';
 
 const graph = [
   {
@@ -69,8 +74,6 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Space+Grotesk:wght@600;700&display=swap" />
   <script type="application/ld+json" set:html={jsonLd} />
-  {GA && <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${GA}`}></script>}
-  {GA && <script is:inline define:vars={{ GA }}>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config',GA);</script>}
 </head>
 <body>
   <a class="skip" href="#conteudo">Pular para o conteúdo</a>
@@ -95,9 +98,10 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
         <div><h2>Links</h2><ul><li><a href="/">Início</a></li><li><a href="/categorias">Categorias</a></li><li><a href="/sobre-nos">Sobre Nós</a></li><li><a href="/contato">Contato</a></li></ul></div>
         <div><h2>Contato</h2><ul><li><a href={SITE.phoneHref}>{SITE.phone}</a></li><li><a href={`mailto:${SITE.email}`}>{SITE.email}</a></li></ul></div>
       </div>
-      <div class="copy"><span>© {new Date().getFullYear()} profissionais.app.br — Todos os direitos reservados.</span><span><a href="/politica-de-privacidade">Política de Privacidade</a> · <a href="/termos-de-servico">Termos de Serviço</a></span></div>
+      <div class="copy"><span>© {new Date().getFullYear()} profissionais.app.br — Todos os direitos reservados.</span><span><a href="/politica-de-privacidade">Política de Privacidade</a> · <a href="/termos-de-servico">Termos de Serviço</a>{GTM_ID && <> · <button type="button" class="revoke" data-consent-revoke>Revogar consentimento de cookies</button></>}</span></div>
     </div>
   </footer>
   <a class="totop" href="#conteudo" aria-label="Voltar ao topo">↑</a>
+  {GTM_ID && <Consent gtmId={GTM_ID} />}
 </body>
 </html>

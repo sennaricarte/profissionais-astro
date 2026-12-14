@@ -54,3 +54,13 @@ form.contact{display:grid;gap:.9rem}form.contact input,form.contact textarea{wid
 /* footer */
 .footer{background:var(--fg);color:#d4d4d8;margin-top:4rem;padding:3rem 0 1.5rem;font-size:.9rem}.footer a{color:#d4d4d8}.footer .cols{display:grid;gap:2rem;grid-template-columns:2fr 1fr 1fr}@media(max-width:720px){.footer .cols{grid-template-columns:1fr}}.footer h2{color:#fff;font-size:1rem}.footer ul{list-style:none;padding:0;margin:0}.footer li{margin:.35rem 0}.footer .copy{border-top:1px solid #3f3f46;margin-top:2rem;padding-top:1rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem}
 .totop{position:fixed;right:1.25rem;bottom:1.25rem;width:2.75rem;height:2.75rem;border-radius:50%;background:var(--primary);color:#fff;display:grid;place-items:center;font-size:1.2rem;box-shadow:0 6px 16px rgba(0,0,0,.25)}.totop:hover{text-decoration:none;background:var(--primary-dark)}
+
+/* disclosure de links comerciais (PR1) */
+.disclosure{background:var(--muted);border:1px solid var(--border);border-left:4px solid var(--secondary);border-radius:.5rem;padding:.9rem 1.1rem;margin:0 0 1.75rem;font-size:.92rem;color:var(--fg)}
+/* banner de consentimento LGPD (só com PUBLIC_GTM_ID válido) */
+.consent{position:fixed;left:1rem;right:1rem;bottom:1rem;z-index:90;max-width:44rem;margin:0 auto;background:#fff;border:1px solid var(--border);border-radius:var(--radius);box-shadow:0 12px 32px -12px rgba(0,0,0,.35);padding:1rem 1.25rem}
+.consent[hidden]{display:none}
+.consent p{margin:0 0 .85rem;font-size:.92rem}
+.consent-actions{display:flex;gap:.6rem;flex-wrap:wrap}
+.btn-ghost-dark{background:transparent;color:var(--fg);border:1px solid var(--border)}
+.footer .revoke{background:none;border:0;padding:0;font:inherit;color:#d4d4d8;cursor:pointer;text-decoration:underline}

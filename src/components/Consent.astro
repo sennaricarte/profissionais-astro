@@ -1,0 +1,121 @@
+---
+/**
+ * Medição via Google Tag Manager, somente após consentimento (LGPD).
+ * Renderizado apenas quando PUBLIC_GTM_ID válido está configurado (ver Base.astro).
+ * Sem ID válido: nenhum script, nenhum banner, nenhum cookie de medição.
+ * Com ID: Consent Mode v2 com defaults "denied"; o GTM só é carregado depois
+ * do aceite. Recusa/revogação apaga os cookies de medição do GA, para os eventos
+ * e o GTM não volta a carregar sem novo aceite.
+ */
+interface Props { gtmId: string }
+const { gtmId } = Astro.props;
+---
+<div id="consent-banner" class="consent" role="region" aria-label="Consentimento de cookies" hidden>
+  <p>
+    Usamos cookies de medição (Google Tag Manager/Analytics) para entender como os guias são usados.
+    Eles só são ativados se você aceitar. Saiba mais na
+    <a href="/politica-de-privacidade">Política de Privacidade</a>.
+  </p>
+  <div class="consent-actions">
+    <button type="button" id="consent-accept" class="btn btn-yellow">Aceitar</button>
+    <button type="button" id="consent-reject" class="btn btn-ghost-dark">Recusar</button>
+  </div>
+</div>
+<script is:inline define:vars={{ gtmId }}>
+  (function () {
+    var KEY = 'profissionais-consent-v1';
+    var banner = document.getElementById('consent-banner');
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { window.dataLayer.push(arguments); }
+    // Consent Mode v2: tudo negado até o aceite explícito.
+    gtag('consent', 'default', {
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied',
+      analytics_storage: 'denied',
+      functionality_storage: 'denied',
+      personalization_storage: 'denied',
+      security_storage: 'granted',
+      wait_for_update: 500,
+    });
+    var granted = false;
+    var gtmLoaded = false;
+    function loadGtm() {
+      if (gtmLoaded) return;
+      gtmLoaded = true;
+      window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://www.googletagmanager.com/gtm.js?id=' + encodeURIComponent(gtmId);
+      document.head.appendChild(s);
+    }
+    function grant() {
+      granted = true;
+      try { localStorage.setItem(KEY, 'granted'); } catch (e) {}
+      gtag('consent', 'update', { analytics_storage: 'granted' });
+      if (banner) banner.hidden = true;
+      loadGtm();
+    }
+    function deleteMeasurementCookies() {
+      var host = location.hostname;
+      var domains = ['', host, '.' + host];
+      var parts = host.split('.');
+      if (parts.length > 2) domains.push('.' + parts.slice(-2).join('.'));
+      document.cookie.split(';').forEach(function (c) {
+        var name = c.split('=')[0].trim();
+        if (/^(_ga|_gid|_gat)/.test(name)) {
+          domains.forEach(function (d) {
+            document.cookie = name + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/' + (d ? '; domain=' + d : '');
+          });
+        }
+      });
+    }
+    function deny(showBanner) {
+      granted = false;
+      try { localStorage.setItem(KEY, 'denied'); } catch (e) {}
+      gtag('consent', 'update', {
+        ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied',
+        analytics_storage: 'denied',
+      });
+      deleteMeasurementCookies();
+      if (banner) banner.hidden = !showBanner;
+    }
+    var stored = null;
+    try { stored = localStorage.getItem(KEY); } catch (e) {}
+    if (stored === 'granted') grant();
+    else if (stored === 'denied') { granted = false; if (banner) banner.hidden = true; }
+    else if (banner) banner.hidden = false;
+
+    var accept = document.getElementById('consent-accept');
+    var reject = document.getElementById('consent-reject');
+    if (accept) accept.addEventListener('click', grant);
+    if (reject) reject.addEventListener('click', function () { deny(false); });
+    document.querySelectorAll('[data-consent-revoke]').forEach(function (el) {
+      el.addEventListener('click', function () { deny(true); });
+    });
+
+    // Eventos de clique — só são enviados com consentimento vigente.
+    document.addEventListener('click', function (ev) {
+      if (!granted) return;
+      var a = ev.target.closest ? ev.target.closest('a[href]') : null;
+      if (!a) return;
+      var href = a.getAttribute('href') || '';
+      if (/wa\.me|api\.whatsapp\.com/.test(href)) {
+        window.dataLayer.push({ event: 'click_whatsapp', link_url: href });
+      } else if (href.indexOf('tel:') === 0) {
+        window.dataLayer.push({ event: 'click_telefone', link_url: href });
+      } else if (href.indexOf('mailto:') === 0) {
+        window.dataLayer.push({ event: 'click_email', link_url: href });
+      } else if (/^https?:\/\//.test(href)) {
+        var url;
+        try { url = new URL(href); } catch (e) { return; }
+        if (url.hostname === location.hostname) return;
+        var relType = a.getAttribute('data-rel-type') ||
+          (/(^|\s)sponsored(\s|$)/.test(a.getAttribute('rel') || '') ? 'sponsored' : 'editorial');
+        window.dataLayer.push({
+          event: 'click_outbound', link_url: href, link_domain: url.hostname, rel_type: relType,
+        });
+      }
+    }, true);
+  })();
+</script>

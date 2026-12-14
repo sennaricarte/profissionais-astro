@@ -16,7 +16,7 @@ npm run check:seo    # valida title, description, canonical, h1, JSON-LD, links 
 1. **Logo:** salve https://profissionais.app.br/assets/logo-Q6EStrXi.webp como `public/logo.webp` (usado no header e no schema Organization).
 2. **Imagens:** `npm run images` baixa todas as imagens remotas (Supabase e Unsplash), converte para WebP e reescreve os JSONs. Depois faça commit de `public/img`. Rode de novo sempre que colar uma imagem de outro site.
 3. **Contato:** a página `/contato` usa botões de WhatsApp, e-mail e telefone (sem formulário e sem back-end). Os dados ficam em `src/lib/site.ts`.
-4. **GA4 (opcional):** `PUBLIC_GA_ID=G-XXXXXXXXXX`. A política de privacidade já menciona Google Analytics.
+4. **Medição (opcional, inativa por padrão):** ver seção "Medição e consentimento" abaixo. Não use `PUBLIC_GA_ID` — ele não é mais lido.
 5. **Deploy na Vercel:** framework Astro, build `npm run build`, saída `dist`. Mantenha `vercel.json` (cleanUrls, redirects 301, headers).
 
 ## Estrutura
@@ -53,3 +53,25 @@ Sem banco de dados, sem painel e sem servidor: o `npm run build` gera HTML puro 
 ## Clusters temáticos
 
 `src/data/clusters.json` define os grupos de conteúdo: cada cluster tem um artigo `pillar` e `groups` de satélites. Cada artigo mostra a caixa "Neste tema" (pilar e irmãos), e a página pilar lista todos os satélites. O build falha se o arquivo citar um slug que não existe. Para ligar um artigo novo a um tema, basta incluir o slug em um grupo.
+
+## Medição e consentimento (GTM pós-aceite)
+
+A medição é **inativa por padrão**: sem `PUBLIC_GTM_ID` válido, nenhum script de medição e nenhum banner são renderizados. O antigo `PUBLIC_GA_ID` (GA4 direto, sem consentimento) foi removido e pode ser apagado da Vercel.
+
+Para ativar:
+
+1. Crie (ou reutilize) uma conta/propriedade **GA4** e um contêiner **Google Tag Manager** para profissionais.app.br.
+2. No GTM, configure a tag do GA4 (Measurement ID `G-...`) e triggers de evento personalizado para os eventos que o site envia ao `dataLayer` **somente após o aceite**: `click_whatsapp`, `click_telefone`, `click_email` e `click_outbound` (com variáveis `link_url`, `link_domain` e `rel_type` = `sponsored`/`editorial`).
+3. **Publique** o contêiner do GTM.
+4. Na Vercel (Production), cadastre `PUBLIC_GTM_ID=GTM-XXXXXXX` e faça redeploy. IDs inválidos ou placeholder (`GTM-XXXX`) são rejeitados no build e a medição continua inativa.
+
+Comportamento: banner Aceitar/Recusar, Consent Mode v2 com defaults `denied`, GTM carregado só após o aceite; a revogação (link no rodapé) apaga cookies `_ga*`/`_gid`/`_gat*`, para os eventos e o GTM não volta a carregar sem novo aceite. A Política de Privacidade já descreve esse fluxo e afirma que não há anúncios/AdSense — se publicidade entrar, atualize a política (e publique `ads.txt`) antes.
+
+## Política de links externos e disclosure
+
+Links externos dentro do conteúdo dos artigos são classificados no build (`src/lib/articles.ts`):
+
+- **Editorial/institucional** (`.gov.br`, `.leg.br`, `.jus.br`, `.edu.br`, `.gov`, `.edu`, `abnt.org.br`): dofollow, só `noopener noreferrer` (+ `rel` pré-existente preservado).
+- **Todo o resto** (empresas, prestadores, perfis comerciais): default conservador `rel="sponsored nofollow noopener noreferrer"` e `data-rel-type="sponsored"`, até a natureza de cada link ser confirmada. Link confirmado como indicação editorial gratuita deve entrar numa allowlist explícita no código — nunca voltar a dofollow por omissão.
+- Artigos com link comercial exibem automaticamente um aviso (disclosure) no topo. Artigos sem link externo comercial não exibem aviso.
+- O `rel` pré-existente é preservado (o token inválido `dofollow` é removido). Links internos e para o próprio domínio não são alterados.

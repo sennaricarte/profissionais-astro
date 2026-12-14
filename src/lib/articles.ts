@@ -42,6 +42,30 @@ export function seoTitle(a: Article) {
   return withBrand.length <= 62 ? withBrand : t;
 }
 
+/**
+ * Política de links externos no conteúdo dos artigos (PR1, default conservador):
+ * - Editorial/institucional: domínios oficiais de governo, legislativo, judiciário
+ *   e ensino (.gov.br, .leg.br, .jus.br, .edu.br, .gov, .edu) e normas técnicas
+ *   (abnt.org.br). Ficam dofollow (só noopener/noreferrer + rel pré-existente).
+ * - Todo o resto (empresas, prestadores, perfis comerciais, plataformas) é tratado
+ *   como comercial até confirmação em contrário: rel="sponsored nofollow ...".
+ *   Se um link for confirmado como indicação editorial gratuita, ele deve entrar
+ *   numa allowlist explícita aqui — nunca voltar a ser dofollow por omissão.
+ * - rel pré-existente é preservado (exceto o token inválido "dofollow").
+ * - Links para o próprio domínio não são externos e não são alterados.
+ */
+const EDITORIAL_SUFFIXES = ['.gov.br', '.leg.br', '.jus.br', '.edu.br', '.gov', '.edu'];
+const EDITORIAL_HOSTS = new Set(['abnt.org.br', 'www.abnt.org.br']);
+const OWN_HOST = new URL(SITE.url).hostname;
+
+export function classifyExternalLink(href: string): 'internal' | 'editorial' | 'sponsored' {
+  let host: string;
+  try { host = new URL(href).hostname.toLowerCase(); } catch { return 'internal'; }
+  if (host === OWN_HOST || host === `www.${OWN_HOST}`) return 'internal';
+  if (EDITORIAL_HOSTS.has(host) || EDITORIAL_SUFFIXES.some((s) => host.endsWith(s))) return 'editorial';
+  return 'sponsored';
+}
+
 /** Processa o HTML do artigo: ids nos títulos, sumário, imagens lazy, tabelas responsivas, links externos seguros. */
 export function processContent(html: string, title: string) {
   const $ = cheerio.load(html, null, false);
@@ -64,16 +88,25 @@ export function processContent(html: string, title: string) {
     if (!img.attr('height')) img.attr('height', '675');
   });
   $('table').each((_, el) => { $(el).wrap('<div class="table-wrap"></div>'); });
+  let hasCommercialLinks = false;
   $('a[href^="http"]').each((_, el) => {
     const a = $(el);
-    a.attr('rel', ['noopener', 'noreferrer'].join(' '));
+    const kind = classifyExternalLink(a.attr('href') ?? '');
+    if (kind === 'internal') return;
+    const rel = new Set(
+      (a.attr('rel') ?? '').toLowerCase().split(/\s+/).filter((t) => t && t !== 'dofollow'),
+    );
+    rel.add('noopener'); rel.add('noreferrer');
+    if (kind === 'sponsored') { rel.add('sponsored'); rel.add('nofollow'); hasCommercialLinks = true; }
+    a.attr('rel', [...rel].join(' '));
+    a.attr('data-rel-type', kind);
   });
   $('br').each((_, el) => {
     // <br> duplicados dentro de parágrafos vazios geram espaçamento quebrado
     const next = $(el).next();
     if (next.is('br') && $(el).parent().is('p')) $(el).remove();
   });
-  return { html: $.html(), toc };
+  return { html: $.html(), toc, hasCommercialLinks };
 }
 
 // ───── Clusters temáticos (src/data/clusters.json) ─────
