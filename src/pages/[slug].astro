@@ -4,7 +4,7 @@ import Breadcrumbs from '../components/Breadcrumbs.astro';
 import ArticleCard from '../components/ArticleCard.astro';
 import ClusterBox from '../components/ClusterBox.astro';
 import { SITE, abs } from '../lib/site';
-import { categoryBySlug, clusterOf, fmtDate, getSorted, metaDescription, processContent, readingMinutes, seoTitle, validateClusters } from '../lib/articles';
+import { categoryBySlug, clusterOf, extractFaq, fmtDate, getSorted, isIndexableCategory, metaDescription, processContent, readingMinutes, seoTitle, validateClusters } from '../lib/articles';
 export async function getStaticPaths() {
   const all = await getSorted();
   validateClusters(all.map((x) => x.id));
@@ -13,6 +13,7 @@ export async function getStaticPaths() {
 const { a, all } = Astro.props;
 const d = a.data;
 const cat = categoryBySlug(d.category);
+const catIndexable = isIndexableCategory(cat.slug);
 const { html, toc, hasCommercialLinks } = processContent(d.content, d.title);
 const path = `/${a.id}`;
 const desc = d.seoDescription ?? metaDescription(d.excerpt);
@@ -38,6 +39,14 @@ const related = [
 ].slice(0, 3);
 const updated = d.updatedAt.getTime() - d.publishedAt.getTime() > 86400000 * 2;
 const words = html.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
+const faq = extractFaq(d.content);
+const faqSchema = faq.length ? [{
+  '@type': 'FAQPage', '@id': `${abs(path)}#faq`, url: abs(path), inLanguage: 'pt-BR',
+  mainEntity: faq.map((f) => ({
+    '@type': 'Question', name: f.question,
+    acceptedAnswer: { '@type': 'Answer', text: f.answer },
+  })),
+}] : [];
 const article = {
   '@type': 'Article', '@id': `${abs(path)}#article`, mainEntityOfPage: { '@type': 'WebPage', '@id': abs(path) },
   headline: d.title.slice(0, 110), description: desc, image: [d.featuredImage.startsWith('http') ? d.featuredImage : abs(d.featuredImage)],
@@ -46,11 +55,11 @@ const article = {
   articleSection: cat.name, inLanguage: 'pt-BR', wordCount: words,
 };
 ---
-<Base title={seoTitle(a)} description={desc} path={path} image={d.featuredImage} type="article" published={d.publishedAt} modified={d.updatedAt} noindex={d.noindex} schema={[article]}>
+<Base title={seoTitle(a)} description={desc} path={path} image={d.featuredImage} type="article" published={d.publishedAt} modified={d.updatedAt} noindex={d.noindex} schema={[article, ...faqSchema]}>
   <div class="container">
-    <Breadcrumbs items={[{ name: 'Início', href: '/' }, { name: cat.name, href: `/categoria/${cat.slug}` }, { name: d.title }]} />
+    <Breadcrumbs items={[{ name: 'Início', href: '/' }, catIndexable ? { name: cat.name, href: `/categoria/${cat.slug}` } : { name: cat.name }, { name: d.title }]} />
     <article class="article">
-      <a class="badge" href={`/categoria/${cat.slug}`}>{cat.name}</a>
+      {catIndexable ? <a class="badge" href={`/categoria/${cat.slug}`}>{cat.name}</a> : <span class="badge">{cat.name}</span>}
       <h1>{d.title}</h1>
       <div class="meta">
         <span>Por <strong>{SITE.name}</strong></span>

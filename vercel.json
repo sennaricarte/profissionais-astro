@@ -57,6 +57,30 @@
       "source": "/index",
       "destination": "/",
       "statusCode": 301
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "categoria",
+          "value": ""
+        }
+      ],
+      "destination": "/categorias",
+      "statusCode": 301
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "page",
+          "value": ".*"
+        }
+      ],
+      "destination": "/",
+      "statusCode": 301
     }
   ],
   "headers": [

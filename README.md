@@ -7,7 +7,7 @@ Migração do site Lovable/React (Supabase) para **Astro 7 estático**, mantendo
 ```bash
 npm install
 npm run dev          # desenvolvimento
-npm run build        # gera /dist (82 páginas)
+npm run build        # gera /dist (85 páginas)
 npm run check:seo    # valida title, description, canonical, h1, JSON-LD, links internos e sitemap
 ```
 
@@ -25,7 +25,7 @@ npm run check:seo    # valida title, description, canonical, h1, JSON-LD, links 
 |---|---|
 | `/` e `/pagina/N` | listagem (12 por página; antes `/?page=N`) |
 | `/categorias`, `/categoria/<slug>[/pagina/N]` | categorias (antes `/?categoria=<slug>`) |
-| `/<slug>` | 55 artigos (`src/content/articles/*.json`) |
+| `/<slug>` | 58 artigos (`src/content/articles/*.json`) |
 | `/sobre-nos`, `/contato`, `/politica-de-privacidade`, `/termos-de-servico` | páginas institucionais |
 | `/busca` | busca no cliente (noindex), índice em `/search-index.json` |
 | `/sitemap-index.xml`, `/robots.txt`, `/rss.xml` | gerados no build |
@@ -41,8 +41,12 @@ Cada artigo é um JSON com `title`, `excerpt`, `featuredImage`, `category`, `pub
 - HTML real no servidor (antes: SPA com `<body>` vazio) e `lang="pt-BR"`.
 - Canonical absoluto, `robots` com `max-image-preview:large`, Open Graph e Twitter Card por página.
 - JSON-LD: `Organization`, `WebSite` (+SearchAction), `Article`, `BreadcrumbList`, `CollectionPage`, `AboutPage`, `ContactPage`.
-- Sitemap com `lastmod` real (campo `updated_at`), `robots.txt` apontando para o sitemap do próprio domínio.
-- Categorias e paginação com URLs próprias e indexáveis; `?categoria=` e `?page=` redirecionam 301.
+- Sitemap só com páginas indexáveis (66 URLs): fora paginação, páginas legais, busca/404, artigos `noindex` e categorias finas. `lastmod` real (`updatedAt`; home/hub/categoria = maior `updatedAt` listado).
+- Categorias com menos de 3 artigos são finas: rota acessível com `noindex`, fora do sitemap e do hub `/categorias`; artigos nelas não linkam para a categoria. Paginação tem URL própria, fora do sitemap.
+- FAQPage gerado da seção "Perguntas frequentes" visível do artigo (só pares pergunta/resposta reais).
+- `/busca` é `noindex` e NÃO é bloqueada no `robots.txt` (o Google precisa rastrear para ler o noindex). 404 sem canonical.
+- `llms.txt` e `rss.xml` gerados do conteúdo real, só com páginas/artigos indexáveis.
+- `?categoria=` e `?page=` legados redirecionam 301 (`vercel.json`); categoria desconhecida cai em 404, `page` inválida volta para a home.
 - Sumário "Neste artigo" com âncoras, imagens com `alt`, `loading=lazy` e `fetchpriority` na capa.
 - Verificação do Google Search Console preservada.
 

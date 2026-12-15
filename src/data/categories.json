@@ -12,17 +12,20 @@
  {
   "slug": "dedetizadoras",
   "name": "Dedetizadoras",
-  "description": null
+  "description": "Guias de dedetização e controle de pragas: baratas, ratos, escorpiões e cupins — prevenção, quando contratar e o que exigir da empresa.",
+  "seoTitle": "Dedetizadoras: guias de controle de pragas"
  },
  {
   "slug": "desentupidoras",
   "name": "Desentupidoras",
-  "description": null
+  "description": "Guias de desentupimento e limpa-fossa: o que a empresa faz, quando chamar, preços de referência e como evitar golpes na emergência.",
+  "seoTitle": "Desentupidoras: guias, preços e como contratar"
  },
  {
   "slug": "diversos",
   "name": "Diversos",
-  "description": null
+  "description": "Guias variados sobre serviços e contratação: plataforma de profissionais, FGTS e contrato de imóvel explicados de forma direta.",
+  "seoTitle": "Guias diversos de serviços e contratação"
  },
  {
   "slug": "eletrodomesticos",
@@ -32,7 +35,8 @@
  {
   "slug": "manutencao-e-reparos-domesticos",
   "name": "Manutenção e Reparos Domésticos",
-  "description": null
+  "description": "Guias de manutenção e reparos em casa: vazamentos, ar-condicionado, caixa d’água e instalações — diagnóstico, custos de referência e quando chamar técnico.",
+  "seoTitle": "Manutenção e reparos domésticos: guias práticos"
  },
  {
   "slug": "marketing",

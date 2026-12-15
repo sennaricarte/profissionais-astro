@@ -5,7 +5,7 @@ import { SITE } from '../lib/site';
 import { getSorted } from '../lib/articles';
 const latest = (await getSorted()).slice(0, 3);
 ---
-<Base title={`Página não encontrada | ${SITE.name}`} description="A página que você procura não existe ou foi movida." path="/404" noindex>
+<Base title={`Página não encontrada | ${SITE.name}`} description="A página que você procura não existe ou foi movida." path="/404" noindex noCanonical>
   <div class="container"><div class="page" style="max-width:60rem;text-align:center">
     <h1>Página não encontrada</h1>
     <p>O endereço não existe ou foi movido. Veja nossos guias mais recentes ou volte ao início.</p>

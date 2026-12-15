@@ -3,7 +3,7 @@ import Base from '../../../layouts/Base.astro';
 import Listing from '../../../components/Listing.astro';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import { SITE, abs } from '../../../lib/site';
-import { categories, getSorted } from '../../../lib/articles';
+import { categories, getSorted, isIndexableCategory } from '../../../lib/articles';
 export async function getStaticPaths() {
   const all = await getSorted();
   return categories.flatMap((c) => {
@@ -18,10 +18,21 @@ export async function getStaticPaths() {
 const { cat, n, total, items, count } = Astro.props;
 const base = `/categoria/${cat.slug}`;
 const path = n === 1 ? base : `${base}/pagina/${n}`;
+const thin = !isIndexableCategory(cat.slug);
 const desc = cat.description ?? `${count} ${count === 1 ? 'guia' : 'guias'} sobre ${cat.name.toLowerCase()}: o que o profissional faz, quando contratar, preços médios e como evitar golpes.`;
 ---
-<Base title={`${cat.name}: guias e preços${n > 1 ? ` — Página ${n}` : ''}`} description={n > 1 ? `${desc} (Página ${n}.)` : desc} path={path} prev={n > 1 ? (n === 2 ? base : `${base}/pagina/${n - 1}`) : undefined} next={n < total ? `${base}/pagina/${n + 1}` : undefined}
-  schema={[{ '@type': 'CollectionPage', url: abs(path), name: cat.name, isPartOf: { '@id': `${SITE.url}/#website` } }]}>
+<Base title={`${cat.seoTitle ?? `${cat.name}: guias e preços`}${n > 1 ? ` — Página ${n}` : ''}`} description={n > 1 ? `${desc} (Página ${n}.)` : desc} path={path} noindex={thin} prev={n > 1 ? (n === 2 ? base : `${base}/pagina/${n - 1}`) : undefined} next={n < total ? `${base}/pagina/${n + 1}` : undefined}
+  schema={[{
+    '@type': 'CollectionPage', '@id': `${abs(base)}#collection`, url: abs(path), name: cat.name,
+    description: desc, isPartOf: { '@id': `${SITE.url}/#website` },
+    mainEntity: {
+      '@type': 'ItemList', numberOfItems: count,
+      itemListElement: items.map((a, i) => ({
+        '@type': 'ListItem', position: (n - 1) * SITE.pageSize + i + 1,
+        name: a.data.title, url: abs(`/${a.id}`),
+      })),
+    },
+  }]}>
   <div class="container">
     <Breadcrumbs items={[{ name: 'Início', href: '/' }, { name: 'Categorias', href: '/categorias' }, { name: cat.name }]} />
     <h1>{cat.name}</h1>

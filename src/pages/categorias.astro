@@ -1,15 +1,25 @@
 ---
 import Base from '../layouts/Base.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
-import { SITE } from '../lib/site';
-import { categories, getSorted } from '../lib/articles';
-const all = await getSorted();
-const count = (s: string) => all.filter((a) => a.data.category === s).length;
+import { SITE, abs } from '../lib/site';
+import { categoryCount, indexableCategories } from '../lib/articles';
+// Hub lista só categorias indexáveis (>= 3 artigos); as finas seguem
+// acessíveis pela URL direta, com noindex (PR2).
+const schema = [{
+  '@type': 'CollectionPage', '@id': abs('/categorias#collection'), url: abs('/categorias'),
+  name: 'Categorias de serviços profissionais', isPartOf: { '@id': `${SITE.url}/#website` },
+  mainEntity: {
+    '@type': 'ItemList', numberOfItems: indexableCategories.length,
+    itemListElement: indexableCategories.map((c, i) => ({
+      '@type': 'ListItem', position: i + 1, name: c.name, url: abs(`/categoria/${c.slug}`),
+    })),
+  },
+}];
 ---
-<Base title={`Categorias de serviços profissionais | ${SITE.name}`} description="Navegue pelos guias por categoria: desentupidoras, dedetizadoras, manutenção e reparos, eletrodomésticos, marketing, turismo e mais." path="/categorias">
+<Base title={`Categorias de serviços profissionais | ${SITE.name}`} description="Navegue pelos guias por categoria: desentupidoras, manutenção e reparos domésticos, dedetizadoras e mais." path="/categorias" schema={schema}>
   <div class="container">
     <Breadcrumbs items={[{ name: 'Início', href: '/' }, { name: 'Categorias' }]} />
     <h1>Categorias</h1>
-    <div class="cat-grid" style="margin-bottom:3rem">{categories.map((c) => <a class="cat-card" href={`/categoria/${c.slug}`}>{c.name}<small>{count(c.slug)} {count(c.slug) === 1 ? 'guia' : 'guias'}</small></a>)}</div>
+    <div class="cat-grid" style="margin-bottom:3rem">{indexableCategories.map((c) => <a class="cat-card" href={`/categoria/${c.slug}`}>{c.name}<small>{categoryCount(c.slug)} guias</small></a>)}</div>
   </div>
 </Base>
