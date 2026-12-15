@@ -1,6 +1,7 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import * as cheerio from 'cheerio';
 import categoriesData from '../data/categories.json';
+import imageDimensions from '../data/image-dimensions.json';
 import { SITE } from './site';
 
 export type Article = CollectionEntry<'articles'>;
@@ -123,8 +124,16 @@ export function processContent(html: string, title: string) {
     const img = $(el);
     if (!img.attr('alt')?.trim()) img.attr('alt', `${title} — imagem ${i + 1}`);
     img.attr('loading', 'lazy').attr('decoding', 'async');
-    if (!img.attr('width')) img.attr('width', '1200');
-    if (!img.attr('height')) img.attr('height', '675');
+    // Dimensões reais do arquivo (src/data/image-dimensions.json, gerado por
+    // `npm run images:dims`): reservar a proporção certa evita CLS. Forçar
+    // 1200x675 errava na maioria (arquivos são 1000x800/800x600). Imagem
+    // fora do mapa mantém width/height do HTML ou cai no 16/9.
+    const dims = (imageDimensions as Record<string, [number, number]>)[img.attr('src') ?? ''];
+    if (dims) { img.attr('width', String(dims[0])); img.attr('height', String(dims[1])); }
+    else {
+      if (!img.attr('width')) img.attr('width', '1200');
+      if (!img.attr('height')) img.attr('height', '675');
+    }
   });
   $('table').each((_, el) => { $(el).wrap('<div class="table-wrap"></div>'); });
   // Links internos sem barra final (padrão canônico do site): corrige na
