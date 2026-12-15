@@ -11,13 +11,14 @@ interface Props {
   image?: string;
   type?: 'website' | 'article';
   noindex?: boolean;
+  noCanonical?: boolean; // 404: sem canonical (PR2)
   schema?: object[];       // blocos JSON-LD adicionais
   published?: Date;
   modified?: Date;
   prev?: string;
   next?: string;
 }
-const { title, description, path, image, type = 'website', noindex = false, schema = [], published, modified, prev, next } = Astro.props;
+const { title, description, path, image, type = 'website', noindex = false, noCanonical = false, schema = [], published, modified, prev, next } = Astro.props;
 const canonical = abs(path);
 const ogImage = abs(image ?? SITE.ogDefault);
 // Medição somente via GTM pós-consentimento (ver Consent.astro e README).
@@ -49,7 +50,7 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{title}</title>
   <meta name="description" content={description} />
-  <link rel="canonical" href={canonical} />
+  {!noCanonical && <link rel="canonical" href={canonical} />}
   <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1'} />
   <meta name="google-site-verification" content={SITE.gscVerification} />
   <meta name="theme-color" content="#5b3df0" />

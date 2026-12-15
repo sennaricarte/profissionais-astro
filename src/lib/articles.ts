@@ -4,8 +4,23 @@ import categoriesData from '../data/categories.json';
 import { SITE } from './site';
 
 export type Article = CollectionEntry<'articles'>;
-export const categories = categoriesData as { slug: string; name: string; description: string | null }[];
+export const categories = categoriesData as { slug: string; name: string; description: string | null; seoTitle?: string }[];
 export const categoryBySlug = (slug: string) => categories.find((c) => c.slug === slug)!;
+
+/** Categoria com menos de 3 artigos é fina: noindex, fora do sitemap e do hub (PR2).
+ *  Manter em sincronia com MIN_CATEGORY_ARTICLES em astro.config.mjs. */
+export const MIN_CATEGORY_ARTICLES = 3;
+const articleFiles = import.meta.glob<{ default: { category: string; noindex?: boolean } }>(
+  '../content/articles/*.json', { eager: true },
+);
+const categoryCounts = new Map<string, number>();
+for (const mod of Object.values(articleFiles)) {
+  const c = mod.default.category;
+  categoryCounts.set(c, (categoryCounts.get(c) ?? 0) + 1);
+}
+export const categoryCount = (slug: string) => categoryCounts.get(slug) ?? 0;
+export const isIndexableCategory = (slug: string) => categoryCount(slug) >= MIN_CATEGORY_ARTICLES;
+export const indexableCategories = categories.filter((c) => isIndexableCategory(c.slug));
 
 /** Todos os artigos, destaque primeiro e depois por data decrescente. */
 export async function getSorted(): Promise<Article[]> {
@@ -88,6 +103,13 @@ export function processContent(html: string, title: string) {
     if (!img.attr('height')) img.attr('height', '675');
   });
   $('table').each((_, el) => { $(el).wrap('<div class="table-wrap"></div>'); });
+  // Links internos sem barra final (padrão canônico do site): corrige na
+  // fonte e normaliza aqui para nenhum 308 desnecessário voltar.
+  $('a[href^="/"]').each((_, el) => {
+    const a = $(el); const href = a.attr('href') ?? '';
+    const m = href.match(/^(\/[^?#]*?)\/(\?[^#]*)?(#.*)?$/);
+    if (m && m[1]) a.attr('href', `${m[1]}${m[2] ?? ''}${m[3] ?? ''}`);
+  });
   let hasCommercialLinks = false;
   $('a[href^="http"]').each((_, el) => {
     const a = $(el);
@@ -129,4 +151,41 @@ export function validateClusters(ids: string[]) {
   for (const c of Object.values(clusters))
     for (const s of [c.pillar, ...c.groups.flatMap((g) => g.slugs)])
       if (!set.has(s)) throw new Error(`clusters.json: artigo inexistente "${s}"`);
+}
+
+/**
+ * FAQ visível -> pares pergunta/resposta para FAQPage (PR2).
+ * Só entra o que está na seção "Perguntas frequentes" do próprio artigo:
+ * pergunta em h3/h4 terminada em "?" e resposta nos elementos seguintes até
+ * o próximo título. Menos de 2 pares válidos = sem FAQPage (nada inventado).
+ */
+export function extractFaq(html: string): { question: string; answer: string }[] {
+  const $ = cheerio.load(html, null, false);
+  const heading = $('h2, h3').filter((_, el) => /perguntas frequentes/i.test($(el).text())).first();
+  if (!heading.length) return [];
+  const level = Number(heading.prop('tagName')?.slice(1) ?? 2);
+  const faqs: { question: string; answer: string }[] = [];
+  let current: { question: string; parts: string[] } | null = null;
+  const flush = () => {
+    if (!current) return;
+    const answer = current.parts.join(' ').replace(/\s+/g, ' ').trim();
+    if (current.question.endsWith('?') && answer.length >= 20) faqs.push({ question: current.question, answer });
+    current = null;
+  };
+  let el = heading.next();
+  while (el.length) {
+    const tag = (el.prop('tagName') ?? '').toLowerCase();
+    const tagLevel = /^h[1-6]$/.test(tag) ? Number(tag[1]) : 0;
+    if (tagLevel && tagLevel <= level) break;
+    if (tagLevel && tagLevel > level) {
+      flush();
+      current = { question: el.text().replace(/\s+/g, ' ').trim(), parts: [] };
+    } else if (current) {
+      const text = el.text().replace(/\s+/g, ' ').trim();
+      if (text) current.parts.push(text);
+    }
+    el = el.next();
+  }
+  flush();
+  return faqs.length >= 2 ? faqs : [];
 }

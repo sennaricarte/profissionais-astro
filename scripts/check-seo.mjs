@@ -17,7 +17,7 @@ for (const f of files) {
   const canon = $('link[rel=canonical]').attr('href');
   if (!t) add(f, 'sem <title>'); if (t.length > 70) add(f, `title longo (${t.length})`);
   if (!d) add(f, 'sem meta description'); else if (d.length > 165) add(f, `description longa (${d.length})`);
-  if (!canon) add(f, 'sem canonical');
+  if (!canon && !f.endsWith('/404.html')) add(f, 'sem canonical'); // 404 sem canonical é intencional (PR2)
   if ($('h1').length !== 1) add(f, `${$('h1').length} <h1>`);
   if ($('html').attr('lang') !== 'pt-BR') add(f, 'lang incorreto');
   if (!$('meta[property="og:image"]').attr('content')) add(f, 'sem og:image');
@@ -37,6 +37,13 @@ for (const [t, fs] of descs) if (fs.length > 1) problems.push(`description dupli
 const sm = readdirSync(DIST).filter((f) => /^sitemap-\d+\.xml$/.test(f)).map((f) => readFileSync(join(DIST, f), 'utf-8')).join('');
 const urls = [...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname.replace(/\/$/, '') || '/');
 for (const u of urls) if (!paths.has(u)) problems.push(`sitemap aponta para página inexistente: ${u}`);
+// Sitemap só pode listar páginas indexáveis (PR2): nada de noindex, paginação ou legais.
+const noindexPaths = new Set(files.filter((f) => /noindex/.test(readFileSync(f, 'utf-8').match(/<meta name="robots" content="([^"]*)"/)?.[1] ?? '')).map((f) => '/' + f.slice(DIST.length + 1).replace(/index\.html$/, '').replace(/\.html$/, '')).map((p) => (p.length > 1 ? p.replace(/\/$/, '') : p)));
+for (const u of urls) {
+  if (noindexPaths.has(u)) problems.push(`sitemap lista página noindex: ${u}`);
+  if (u.startsWith('/pagina/') || /\/pagina\//.test(u)) problems.push(`sitemap lista paginação: ${u}`);
+  if (['/busca', '/404', '/politica-de-privacidade', '/termos-de-servico'].includes(u)) problems.push(`sitemap lista página excluída: ${u}`);
+}
 console.log(`${files.length} páginas HTML · ${urls.length} URLs no sitemap`);
 console.log(problems.length ? `\n${problems.length} problema(s):\n- ` + problems.join('\n- ') : '\nNenhum problema encontrado ✔');
 process.exit(problems.length ? 1 : 0);
