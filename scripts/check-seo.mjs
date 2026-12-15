@@ -44,6 +44,41 @@ for (const u of urls) {
   if (u.startsWith('/pagina/') || /\/pagina\//.test(u)) problems.push(`sitemap lista paginação: ${u}`);
   if (['/busca', '/404', '/politica-de-privacidade', '/termos-de-servico'].includes(u)) problems.push(`sitemap lista página excluída: ${u}`);
 }
+// Contagens de categoria: fonte única = artigos reais por categoria.
+// Home, hub, página da categoria e llms.txt têm de mostrar o mesmo número.
+const realCounts = {};
+for (const f of readdirSync('src/content/articles').filter((f) => f.endsWith('.json'))) {
+  const a = JSON.parse(readFileSync(join('src/content/articles', f), 'utf-8'));
+  realCounts[a.category] = (realCounts[a.category] ?? 0) + 1;
+}
+const checkCounts = (label, html) => {
+  const $ = cheerio.load(html);
+  $('a.cat-card[href^="/categoria/"]').each((_, a) => {
+    const slug = $(a).attr('href').replace('/categoria/', '');
+    const shown = Number($(a).attr('data-category-count'));
+    if (shown !== (realCounts[slug] ?? 0)) problems.push(`${label}: contagem de ${slug} = ${shown}, real = ${realCounts[slug] ?? 0}`);
+  });
+};
+checkCounts('home', readFileSync(join(DIST, 'index.html'), 'utf-8'));
+checkCounts('hub /categorias', readFileSync(join(DIST, 'categorias.html'), 'utf-8'));
+for (const [slug, real] of Object.entries(realCounts)) {
+  const f = join(DIST, 'categoria', `${slug}.html`);
+  if (!existsSync(f)) { problems.push(`categoria sem página: ${slug}`); continue; }
+  const shown = Number(cheerio.load(readFileSync(f, 'utf-8'))('[data-category-count]').first().attr('data-category-count'));
+  if (shown !== real) problems.push(`página da categoria ${slug}: contagem = ${shown}, real = ${real}`);
+}
+if (existsSync(join(DIST, 'llms.txt'))) {
+  for (const m of readFileSync(join(DIST, 'llms.txt'), 'utf-8').matchAll(/\/categoria\/([a-z0-9-]+)\): (\d+) guias/g)) {
+    if (Number(m[2]) !== (realCounts[m[1]] ?? 0)) problems.push(`llms.txt: contagem de ${m[1]} = ${m[2]}, real = ${realCounts[m[1]] ?? 0}`);
+  }
+}
+// Redirects de query legada são do middleware edge (vercel.json preserva a
+// query e gera loop em ?page= inválido): nenhuma regra com `has` query aqui.
+const vercel = JSON.parse(readFileSync('vercel.json', 'utf-8'));
+for (const r of vercel.redirects ?? []) {
+  if ((r.has ?? []).some((h) => h.type === 'query')) problems.push(`vercel.json: redirect com has=query (${r.source}) — usar middleware.ts`);
+}
+if (!existsSync('middleware.ts')) problems.push('middleware.ts ausente (redirects ?categoria=/?page= legados)');
 console.log(`${files.length} páginas HTML · ${urls.length} URLs no sitemap`);
 console.log(problems.length ? `\n${problems.length} problema(s):\n- ` + problems.join('\n- ') : '\nNenhum problema encontrado ✔');
 process.exit(problems.length ? 1 : 0);

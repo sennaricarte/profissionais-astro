@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Listing from '../components/Listing.astro';
 import { SITE } from '../lib/site';
-import { getSorted, indexableCategories } from '../lib/articles';
+import { categoryCount, getSorted, indexableCategories } from '../lib/articles';
 const all = await getSorted();
 const total = Math.ceil(all.length / SITE.pageSize);
 const items = all.slice(0, SITE.pageSize);
@@ -26,7 +26,7 @@ const items = all.slice(0, SITE.pageSize);
   </div>
   <section class="section container" aria-labelledby="cats">
     <div class="section-head"><h2 id="cats">Categorias de Serviços</h2><a href="/categorias">Ver todas</a></div>
-    <div class="cat-grid">{indexableCategories.map((c) => <a class="cat-card" href={`/categoria/${c.slug}`}>{c.name}</a>)}</div>
+    <div class="cat-grid">{indexableCategories.map((c) => <a class="cat-card" href={`/categoria/${c.slug}`} data-category-count={categoryCount(c.slug)}>{c.name}<small>{categoryCount(c.slug)} guias</small></a>)}</div>
   </section>
   <Listing items={items} current={1} total={total} base="/pagina" heading="Destaque e guias recentes" featuredFirst />
 </Base>
