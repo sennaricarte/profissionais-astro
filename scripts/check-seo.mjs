@@ -79,6 +79,22 @@ for (const r of vercel.redirects ?? []) {
   if ((r.has ?? []).some((h) => h.type === 'query')) problems.push(`vercel.json: redirect com has=query (${r.source}) — usar middleware.ts`);
 }
 if (!existsSync('middleware.ts')) problems.push('middleware.ts ausente (redirects ?categoria=/?page= legados)');
+// Datas exibidas (<time>): meia-noite UTC exata é data sem hora e tem de
+// aparecer como esse dia (UTC); datetime com hora aparece em Sao_Paulo.
+// Sem isso, updatedAt "2026-12-14" era exibido como 13 de dezembro (UTC-3).
+const fmtExpected = (d) => {
+  const dateOnly = d.getUTCHours() === 0 && d.getUTCMinutes() === 0 && d.getUTCSeconds() === 0 && d.getUTCMilliseconds() === 0;
+  return new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: dateOnly ? 'UTC' : 'America/Sao_Paulo' }).format(d);
+};
+for (const f of files) {
+  const $ = cheerio.load(readFileSync(f, 'utf-8'));
+  $('time[datetime]').each((_, t) => {
+    const iso = $(t).attr('datetime'), shown = $(t).text().trim(), d = new Date(iso);
+    if (Number.isNaN(d.getTime())) { add(f, `<time> com datetime inválido: ${iso}`); return; }
+    const expected = fmtExpected(d);
+    if (shown !== expected) add(f, `data exibida "${shown}" != esperada "${expected}" para ${iso}`);
+  });
+}
 console.log(`${files.length} páginas HTML · ${urls.length} URLs no sitemap`);
 console.log(problems.length ? `\n${problems.length} problema(s):\n- ` + problems.join('\n- ') : '\nNenhum problema encontrado ✔');
 process.exit(problems.length ? 1 : 0);

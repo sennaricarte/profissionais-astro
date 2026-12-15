@@ -34,8 +34,24 @@ export async function byCategory(slug: string) {
   return (await getSorted()).filter((a) => a.data.category === slug);
 }
 
-export const fmtDate = (d: Date) =>
-  new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Sao_Paulo' }).format(d);
+/**
+ * Data de exibição (artigo e cards).
+ * - Datetime com hora real: instante de verdade, exibido em America/Sao_Paulo.
+ * - Meia-noite UTC exata (00:00:00.000Z): é uma data sem hora — ex. updatedAt
+ *   "2026-12-14" coagido por z.coerce.date(), ou gravado como
+ *   "2026-12-14T00:00:00.000Z" (PR3). Formatar em UTC para não exibir o dia
+ *   anterior em UTC-3 ("13 de dezembro" para uma revisão de 14/12).
+ * Schema (datePublished/dateModified), RSS (pubDate) e sitemap (lastmod)
+ * emitem o instante ISO/UTC como está no JSON, sem conversão de fuso, então
+ * a parte da data já é a correta e não muda aqui.
+ */
+export const fmtDate = (d: Date) => {
+  const dateOnly = d.getUTCHours() === 0 && d.getUTCMinutes() === 0 && d.getUTCSeconds() === 0 && d.getUTCMilliseconds() === 0;
+  return new Intl.DateTimeFormat('pt-BR', {
+    day: 'numeric', month: 'long', year: 'numeric',
+    timeZone: dateOnly ? 'UTC' : 'America/Sao_Paulo',
+  }).format(d);
+};
 
 export const readingMinutes = (html: string) =>
   Math.max(1, Math.round(html.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length / 200));
