@@ -70,7 +70,15 @@ export function seoTitle(a: Article) {
  * - Links para o próprio domínio não são externos e não são alterados.
  */
 const EDITORIAL_SUFFIXES = ['.gov.br', '.leg.br', '.jus.br', '.edu.br', '.gov', '.edu'];
-const EDITORIAL_HOSTS = new Set(['abnt.org.br', 'www.abnt.org.br']);
+const EDITORIAL_HOSTS = new Set([
+  'abnt.org.br', 'www.abnt.org.br',
+  // Fontes públicas de preço consultadas e citadas editorialmente (PR3,
+  // 14/12/2026): plataformas de orçamento usadas como referência de
+  // mercado, não como indicação comercial. Allowlist explícita e fechada.
+  'cronoshare.com.br', 'www.cronoshare.com.br',
+  'getninjas.com.br', 'www.getninjas.com.br',
+  'triider.com.br', 'www.triider.com.br',
+]);
 const OWN_HOST = new URL(SITE.url).hostname;
 
 export function classifyExternalLink(href: string): 'internal' | 'editorial' | 'sponsored' {
