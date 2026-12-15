@@ -20,6 +20,6 @@ const schema = [{
   <div class="container">
     <Breadcrumbs items={[{ name: 'Início', href: '/' }, { name: 'Categorias' }]} />
     <h1>Categorias</h1>
-    <div class="cat-grid" style="margin-bottom:3rem">{indexableCategories.map((c) => <a class="cat-card" href={`/categoria/${c.slug}`}>{c.name}<small>{categoryCount(c.slug)} guias</small></a>)}</div>
+    <div class="cat-grid" style="margin-bottom:3rem">{indexableCategories.map((c) => <a class="cat-card" href={`/categoria/${c.slug}`} data-category-count={categoryCount(c.slug)}>{c.name}<small>{categoryCount(c.slug)} guias</small></a>)}</div>
   </div>
 </Base>

@@ -46,7 +46,8 @@ Cada artigo é um JSON com `title`, `excerpt`, `featuredImage`, `category`, `pub
 - FAQPage gerado da seção "Perguntas frequentes" visível do artigo (só pares pergunta/resposta reais).
 - `/busca` é `noindex` e NÃO é bloqueada no `robots.txt` (o Google precisa rastrear para ler o noindex). 404 sem canonical.
 - `llms.txt` e `rss.xml` gerados do conteúdo real, só com páginas/artigos indexáveis.
-- `?categoria=` e `?page=` legados redirecionam 301 (`vercel.json`); categoria desconhecida cai em 404, `page` inválida volta para a home.
+- `?categoria=` e `?page=` legados redirecionam 301 via middleware edge (`middleware.ts` na raiz — redirect de `vercel.json` preserva a query original e gera loop em `?page=` inválido); destino sempre sem os parâmetros legados, UTM/gclid preservados. Categoria vazia/desconhecida vai para `/categorias`; `page` inválida/1 volta para a home limpa. Ao criar categoria, adicionar o slug à lista do middleware.
+- Contagem de guias por categoria tem fonte única (`categoryCount` em `src/lib/articles.ts`, a partir dos artigos reais) e é a mesma na home, no hub, na página da categoria e no `llms.txt`; `check:seo` falha se divergirem.
 - Sumário "Neste artigo" com âncoras, imagens com `alt`, `loading=lazy` e `fetchpriority` na capa.
 - Verificação do Google Search Console preservada.
 

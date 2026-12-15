@@ -37,6 +37,7 @@ const desc = cat.description ?? `${count} ${count === 1 ? 'guia' : 'guias'} sobr
     <Breadcrumbs items={[{ name: 'Início', href: '/' }, { name: 'Categorias', href: '/categorias' }, { name: cat.name }]} />
     <h1>{cat.name}</h1>
     <p style="color:var(--muted-fg)">{desc}</p>
+    <p style="color:var(--muted-fg)" data-category-count={count}>{count} {count === 1 ? 'guia' : 'guias'} nesta categoria</p>
   </div>
   <Listing items={items} current={n} total={total} base={`${base}/pagina`} heading={n === 1 ? 'Guias desta categoria' : `Guias desta categoria — Página ${n}`} />
 </Base>
