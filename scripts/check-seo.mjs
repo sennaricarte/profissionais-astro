@@ -22,7 +22,15 @@ for (const f of files) {
   if ($('html').attr('lang') !== 'pt-BR') add(f, 'lang incorreto');
   if (!$('meta[property="og:image"]').attr('content')) add(f, 'sem og:image');
   $('script[type="application/ld+json"]').each((_, s) => { try { JSON.parse($(s).text()); } catch { add(f, 'JSON-LD inválido'); } });
-  $('img').each((_, i) => { if ($(i).attr('alt') === undefined) add(f, `img sem alt: ${$(i).attr('src')}`); });
+  $('img').each((_, i) => {
+    const img = $(i), src = img.attr('src') ?? '';
+    if (img.attr('alt') === undefined) add(f, `img sem alt: ${src}`);
+    // width/height sempre (reserva de proporção contra CLS; card/capa são
+    // recorte 16/9 via CSS, inline usa a dimensão real do arquivo).
+    if (!img.attr('width') || !img.attr('height')) add(f, `img sem width/height: ${src}`);
+    if (src.startsWith('/') && !staticOk(src)) add(f, `img local inexistente: ${src}`);
+  });
+  if (!$('a.skip[href="#conteudo"]').length) add(f, 'sem skip link para #conteudo');
   const noindex = /noindex/.test($('meta[name=robots]').attr('content') ?? '');
   if (!noindex) { titles.set(t, [...(titles.get(t) ?? []), f]); descs.set(d, [...(descs.get(d) ?? []), f]); }
   $('a[href^="/"]').each((_, a) => {
@@ -79,6 +87,28 @@ for (const r of vercel.redirects ?? []) {
   if ((r.has ?? []).some((h) => h.type === 'query')) problems.push(`vercel.json: redirect com has=query (${r.source}) — usar middleware.ts`);
 }
 if (!existsSync('middleware.ts')) problems.push('middleware.ts ausente (redirects ?categoria=/?page= legados)');
+// /sitemap.xml é o endereço que todo mundo chuta: 301 para o índice real.
+if (!(vercel.redirects ?? []).some((r) => r.source === '/sitemap.xml' && r.destination === '/sitemap-index.xml')) {
+  problems.push('vercel.json: falta redirect 301 /sitemap.xml -> /sitemap-index.xml');
+}
+// Mapa de dimensões tem de cobrir public/img (senão imagem inline volta ao
+// 1200x675 forçado e a proporção reservada erra -> CLS). Rode images:dims.
+if (existsSync('src/data/image-dimensions.json')) {
+  const dims = JSON.parse(readFileSync('src/data/image-dimensions.json', 'utf-8'));
+  for (const f of readdirSync('public/img').filter((x) => x.endsWith('.webp'))) {
+    if (!dims[`/img/${f}`]) problems.push(`image-dimensions.json sem /img/${f} — rode npm run images:dims`);
+  }
+  // Imagem inline (.prose) tem de declarar a dimensão real do arquivo.
+  for (const f of files) {
+    const $ = cheerio.load(readFileSync(f, 'utf-8'));
+    $('.prose img').each((_, i) => {
+      const img = $(i), real = dims[img.attr('src') ?? ''];
+      if (real && (Number(img.attr('width')) !== real[0] || Number(img.attr('height')) !== real[1])) {
+        add(f, `img inline com dimensão ${img.attr('width')}x${img.attr('height')} != real ${real[0]}x${real[1]}: ${img.attr('src')}`);
+      }
+    });
+  }
+} else problems.push('src/data/image-dimensions.json ausente — rode npm run images:dims');
 // Datas exibidas (<time>): meia-noite UTC exata é data sem hora e tem de
 // aparecer como esse dia (UTC); datetime com hora aparece em Sao_Paulo.
 // Sem isso, updatedAt "2026-12-14" era exibido como 13 de dezembro (UTC-3).

@@ -3,6 +3,11 @@
   "trailingSlash": false,
   "redirects": [
     {
+      "source": "/sitemap.xml",
+      "destination": "/sitemap-index.xml",
+      "statusCode": 301
+    },
+    {
       "source": "/limpa-fossa-o-guia-completo",
       "destination": "/limpa-fossa-sp-guia-completo",
       "statusCode": 301

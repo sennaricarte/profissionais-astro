@@ -8,6 +8,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "images": "node scripts/download-images.mjs",
+    "images:dims": "node scripts/image-dimensions.mjs",
     "check:seo": "node scripts/check-seo.mjs",
     "covers": "node --env-file-if-exists=.env scripts/fetch-covers.mjs"
   },
