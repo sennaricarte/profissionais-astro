@@ -26,6 +26,26 @@
       "source": "/index",
       "destination": "/",
       "statusCode": 301
+    },
+    {
+      "source": "/privacidade",
+      "destination": "/politica-de-privacidade",
+      "statusCode": 301
+    },
+    {
+      "source": "/privacidade/",
+      "destination": "/politica-de-privacidade",
+      "statusCode": 301
+    },
+    {
+      "source": "/termos",
+      "destination": "/termos-de-servico",
+      "statusCode": 301
+    },
+    {
+      "source": "/termos/",
+      "destination": "/termos-de-servico",
+      "statusCode": 301
     }
   ],
   "headers": [

@@ -14,7 +14,9 @@ export async function getStaticPaths() {
 }
 const { items, n, total } = Astro.props;
 ---
-<Base title={`Últimas publicações — Página ${n} | ${SITE.name}`} description={`Página ${n} dos guias de serviços profissionais: o que cada profissional faz, preços médios e dicas para contratar com segurança.`} path={`/pagina/${n}`} prev={n === 2 ? '/' : `/pagina/${n - 1}`} next={n < total ? `/pagina/${n + 1}` : undefined}>
+{/* Paginação é navegação, não destino de busca: noindex,follow e fora do
+    sitemap (PR7). Links internos continuam normais para o Google seguir. */}
+<Base title={`Últimas publicações — Página ${n} | ${SITE.name}`} description={`Página ${n} dos guias de serviços profissionais: o que cada profissional faz, preços médios e dicas para contratar com segurança.`} path={`/pagina/${n}`} noindex prev={n === 2 ? '/' : `/pagina/${n - 1}`} next={n < total ? `/pagina/${n + 1}` : undefined}>
   <div class="container"><Breadcrumbs items={[{ name: 'Início', href: '/' }, { name: `Página ${n}` }]} /></div>
   <Listing items={items} current={n} total={total} base="/pagina" heading={`Últimas Publicações — Página ${n}`} h1 />
 </Base>
