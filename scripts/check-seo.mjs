@@ -9,6 +9,22 @@ const files = walk(DIST).filter((f) => f.endsWith('.html'));
 const paths = new Set(files.map((f) => '/' + f.slice(DIST.length + 1).replace(/index\.html$/, '').replace(/\.html$/, '')).map((p) => (p.length > 1 ? p.replace(/\/$/, '') : p)));
 const staticOk = (p) => existsSync(join(DIST, p));
 const problems = []; const titles = new Map(); const descs = new Map();
+// Política de links externos (PR1 + trava do PR7): comercial = sponsored
+// nofollow, sem exceção silenciosa. Allowlist editorial espelha
+// classifyExternalLink em src/lib/articles.ts (governo/ensino/ABNT/fontes de
+// preço citadas) + crédito de foto do Pexels e WhatsApp próprio, que vivem
+// fora do pipeline de conteúdo. Link editorial novo entra aqui E em
+// articles.ts, de forma explícita — nunca dofollow por omissão.
+const EDITORIAL_SUFFIXES = ['.gov.br', '.leg.br', '.jus.br', '.edu.br', '.gov', '.edu'];
+const EDITORIAL_HOSTS = new Set([
+  'abnt.org.br', 'www.abnt.org.br',
+  'cronoshare.com.br', 'www.cronoshare.com.br',
+  'getninjas.com.br', 'www.getninjas.com.br',
+  'triider.com.br', 'www.triider.com.br',
+  'pexels.com', 'www.pexels.com', // crédito de foto da capa
+  'wa.me', // WhatsApp do próprio portal (contato)
+]);
+const isEditorialHost = (host) => EDITORIAL_HOSTS.has(host) || EDITORIAL_SUFFIXES.some((s) => host.endsWith(s));
 const add = (f, m) => problems.push(`${f.slice(DIST.length)}: ${m}`);
 
 for (const f of files) {
@@ -37,6 +53,15 @@ for (const f of files) {
     const h = $(a).attr('href').split('#')[0].split('?')[0]; if (!h || h === '/') return;
     const p = h.replace(/\/$/, '');
     if (!paths.has(p) && !staticOk(p)) add(f, `link interno quebrado → ${h}`);
+  });
+  $('a[href^="http"]').each((_, a) => {
+    let host; try { host = new URL($(a).attr('href')).hostname.toLowerCase(); } catch { return; }
+    if (host === 'profissionais.app.br' || host === 'www.profissionais.app.br') return;
+    if (isEditorialHost(host)) return;
+    const rel = new Set(($(a).attr('rel') ?? '').toLowerCase().split(/\s+/).filter(Boolean));
+    if (!rel.has('sponsored') || !rel.has('nofollow')) {
+      add(f, `link comercial externo sem sponsored nofollow → ${$(a).attr('href')}`);
+    }
   });
 }
 for (const [t, fs] of titles) if (fs.length > 1) problems.push(`title duplicado "${t}" em ${fs.length} páginas`);
@@ -90,6 +115,25 @@ if (!existsSync('middleware.ts')) problems.push('middleware.ts ausente (redirect
 // /sitemap.xml é o endereço que todo mundo chuta: 301 para o índice real.
 if (!(vercel.redirects ?? []).some((r) => r.source === '/sitemap.xml' && r.destination === '/sitemap-index.xml')) {
   problems.push('vercel.json: falta redirect 301 /sitemap.xml -> /sitemap-index.xml');
+}
+// Atalhos legais que o visitante e o Google chutam (PR7): 301 explícito,
+// com e sem barra final, para as páginas legais reais.
+for (const [source, destination] of [
+  ['/privacidade', '/politica-de-privacidade'], ['/privacidade/', '/politica-de-privacidade'],
+  ['/termos', '/termos-de-servico'], ['/termos/', '/termos-de-servico'],
+]) {
+  if (!(vercel.redirects ?? []).some((r) => r.source === source && r.destination === destination && r.statusCode === 301)) {
+    problems.push(`vercel.json: falta redirect 301 ${source} -> ${destination}`);
+  }
+}
+// Paginação (home e categoria) é navegação, não destino de busca (PR7):
+// noindex,follow sempre, além de fora do sitemap (regra acima).
+for (const f of files) {
+  const p = '/' + f.slice(DIST.length + 1).replace(/\.html$/, '');
+  if (/^\/pagina\/\d+$/.test(p) || /\/pagina\/\d+$/.test(p)) {
+    const robots = readFileSync(f, 'utf-8').match(/<meta name="robots" content="([^"]*)"/)?.[1] ?? '';
+    if (!/noindex/.test(robots)) problems.push(`paginação indexável (deve ser noindex,follow): ${p}`);
+  }
 }
 // Mapa de dimensões tem de cobrir public/img (senão imagem inline volta ao
 // 1200x675 forçado e a proporção reservada erra -> CLS). Rode images:dims.

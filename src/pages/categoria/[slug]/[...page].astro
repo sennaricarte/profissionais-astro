@@ -18,7 +18,9 @@ export async function getStaticPaths() {
 const { cat, n, total, items, count } = Astro.props;
 const base = `/categoria/${cat.slug}`;
 const path = n === 1 ? base : `${base}/pagina/${n}`;
-const thin = !isIndexableCategory(cat.slug);
+// Categoria fina é noindex (PR2); página 2+ de qualquer categoria também
+// (PR7, mesma decisão da paginação da home: navegação, não destino).
+const thin = !isIndexableCategory(cat.slug) || n > 1;
 const desc = cat.description ?? `${count} ${count === 1 ? 'guia' : 'guias'} sobre ${cat.name.toLowerCase()}: o que o profissional faz, quando contratar, preços médios e como evitar golpes.`;
 ---
 <Base title={`${cat.seoTitle ?? `${cat.name}: guias e preços`}${n > 1 ? ` — Página ${n}` : ''}`} description={n > 1 ? `${desc} (Página ${n}.)` : desc} path={path} noindex={thin} prev={n > 1 ? (n === 2 ? base : `${base}/pagina/${n - 1}`) : undefined} next={n < total ? `${base}/pagina/${n + 1}` : undefined}
