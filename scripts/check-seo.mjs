@@ -22,9 +22,15 @@ const EDITORIAL_HOSTS = new Set([
   'getninjas.com.br', 'www.getninjas.com.br',
   'triider.com.br', 'www.triider.com.br',
   'pexels.com', 'www.pexels.com', // crédito de foto da capa
+  'commons.wikimedia.org', 'www.flickr.com', // crédito de foto da capa (Commons/Flickr)
   'wa.me', // WhatsApp do próprio portal (contato)
 ]);
 const isEditorialHost = (host) => EDITORIAL_HOSTS.has(host) || EDITORIAL_SUFFIXES.some((s) => host.endsWith(s));
+// Exceções editoriais por URL exata (espelha EDITORIAL_URLS em articles.ts):
+// link citado editorialmente, sem pagamento. Outras URLs do domínio seguem comerciais.
+const EDITORIAL_URLS = new Set([
+  'https://mindmention.com/pt/blog/melhores-ferramentas-de-geo-para-agencias',
+]);
 const add = (f, m) => problems.push(`${f.slice(DIST.length)}: ${m}`);
 
 for (const f of files) {
@@ -57,6 +63,7 @@ for (const f of files) {
   $('a[href^="http"]').each((_, a) => {
     let host; try { host = new URL($(a).attr('href')).hostname.toLowerCase(); } catch { return; }
     if (host === 'profissionais.app.br' || host === 'www.profissionais.app.br') return;
+    if (EDITORIAL_URLS.has($(a).attr('href').replace(/\/$/, ''))) return;
     if (isEditorialHost(host)) return;
     const rel = new Set(($(a).attr('rel') ?? '').toLowerCase().split(/\s+/).filter(Boolean));
     if (!rel.has('sponsored') || !rel.has('nofollow')) {
