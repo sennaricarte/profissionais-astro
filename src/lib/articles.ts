@@ -98,9 +98,19 @@ const EDITORIAL_HOSTS = new Set([
 ]);
 const OWN_HOST = new URL(SITE.url).hostname;
 
+/** Exceções editoriais por URL exata (não por domínio): link citado
+ *  editorialmente, sem pagamento, conforme declaração do editor.
+ *  Qualquer outra URL do mesmo domínio continua comercial. */
+const EDITORIAL_URLS = new Set([
+  // Comparação de ferramentas de GEO citada no artigo do profissional de
+  // SEO (29/12/2026): editorial, sem pagamento, declaração do Senna.
+  'https://mindmention.com/pt/blog/melhores-ferramentas-de-geo-para-agencias',
+]);
+
 export function classifyExternalLink(href: string): 'internal' | 'editorial' | 'sponsored' {
   let host: string;
   try { host = new URL(href).hostname.toLowerCase(); } catch { return 'internal'; }
+  if (EDITORIAL_URLS.has(href.replace(/\/$/, ''))) return 'editorial';
   if (host === OWN_HOST || host === `www.${OWN_HOST}`) return 'internal';
   if (EDITORIAL_HOSTS.has(host) || EDITORIAL_SUFFIXES.some((s) => host.endsWith(s))) return 'editorial';
   return 'sponsored';
