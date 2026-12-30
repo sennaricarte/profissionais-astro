@@ -30,6 +30,7 @@ const isEditorialHost = (host) => EDITORIAL_HOSTS.has(host) || EDITORIAL_SUFFIXE
 // link citado editorialmente, sem pagamento. Outras URLs do domínio seguem comerciais.
 const EDITORIAL_URLS = new Set([
   'https://mindmention.com/pt/blog/melhores-ferramentas-de-geo-para-agencias',
+  'https://www.defesatrabalhistapatronal.com.br',
 ]);
 const add = (f, m) => problems.push(`${f.slice(DIST.length)}: ${m}`);
 
