@@ -105,6 +105,9 @@ const EDITORIAL_URLS = new Set([
   // Comparação de ferramentas de GEO citada no artigo do profissional de
   // SEO (29/12/2026): editorial, sem pagamento, declaração do Senna.
   'https://mindmention.com/pt/blog/melhores-ferramentas-de-geo-para-agencias',
+  // Defesa trabalhista patronal citada no artigo do advogado trabalhista
+  // (30/12/2026): editorial, sem pagamento, declaração do Senna.
+  'https://www.defesatrabalhistapatronal.com.br',
 ]);
 
 export function classifyExternalLink(href: string): 'internal' | 'editorial' | 'sponsored' {
